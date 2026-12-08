@@ -449,6 +449,53 @@
         </div>
     </div>
 
+    <!-- MODAL LƯU VIDEO CHUYÊN DỤNG CHO IPHONE / IPAD (CHỐNG HẾT HẠN USER GESTURE TRÊN iOS SAFARI & PWA) -->
+    <div id="iosSaveVideoModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(3,7,18,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px;align-items:center;justify-content:center;overflow-y:auto;">
+        <div style="width:100%;max-width:410px;background:linear-gradient(180deg,#0F172A,#060913);border:1.5px solid rgba(16,185,129,0.6);border-radius:20px;padding:18px 16px;box-shadow:0 20px 55px rgba(0,0,0,0.85);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                <div style="font-size:0.95rem;font-weight:900;color:#34D399;">
+                    <i class="fab fa-apple"></i> Lưu Video Về iPhone (iOS)
+                </div>
+                <button type="button" onclick="closeIosSaveVideoModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#CBD5E1;width:30px;height:30px;border-radius:99px;font-size:0.85rem;font-weight:900;cursor:pointer;">✕</button>
+            </div>
+
+            <div id="iosSaveStatusText" style="font-size:0.78rem;color:#E2E8F0;line-height:1.45;margin-bottom:10px;">
+                ⏳ Đang tải video về bộ nhớ iPhone...
+            </div>
+
+            <div id="iosSaveProgressWrap" style="margin-bottom:12px;">
+                <div style="width:100%;height:10px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;border:1px solid rgba(56,189,248,0.3);">
+                    <div id="iosSaveProgressBar" style="width:8%;height:100%;background:linear-gradient(90deg,#10B981,#38BDF8);transition:width 0.18s ease;"></div>
+                </div>
+                <div id="iosSaveProgressLabel" style="font-size:0.7rem;color:#38BDF8;font-weight:800;margin-top:5px;text-align:right;">Đang kết nối...</div>
+            </div>
+
+            <div id="iosSaveErrorBox" style="display:none;margin-bottom:10px;padding:9px 11px;border-radius:11px;background:rgba(239,68,68,0.15);border:1px solid rgba(248,113,113,0.5);color:#FECACA;font-size:0.74rem;line-height:1.45;"></div>
+
+            <div id="iosSaveActionsBox" style="display:none;">
+                <button id="iosSaveShareNowBtn" type="button" onclick="triggerIosNativeShareSync()" style="width:100%;padding:14px 12px;border-radius:13px;border:none;background:linear-gradient(135deg,#10B981,#059669);color:#04130e;font-size:0.88rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(16,185,129,0.42);margin-bottom:8px;">
+                    <i class="fas fa-photo-film"></i> Bấm Để Lưu Vào Album Ảnh (Photos)
+                </button>
+                <div id="iosSaveShareHint" style="font-size:0.71rem;color:#94A3B8;line-height:1.45;margin-bottom:11px;text-align:center;">
+                    Khi bảng Apple hiện lên, kéo xuống chọn <b style="color:#F8FAFC;">"Lưu video" (Save Video)</b> để lưu thẳng vào Album Ảnh iPhone.
+                </div>
+            </div>
+
+            <a id="iosSaveDirectFilesLink" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 12px;border-radius:12px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.5);color:#38BDF8;font-size:0.78rem;font-weight:900;text-decoration:none;margin-bottom:8px;">
+                <i class="fas fa-folder-open"></i> Tải Trực Tiếp Về Ứng Dụng Tệp (Files)
+            </a>
+
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+                <button type="button" onclick="copyIosSaveVideoLink()" style="padding:10px;border-radius:11px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);color:#CBD5E1;font-size:0.74rem;font-weight:800;cursor:pointer;">
+                    <i class="fas fa-copy"></i> Sao chép link (mở Safari)
+                </button>
+                <button type="button" onclick="retryIosSaveFetch()" style="padding:10px 12px;border-radius:11px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.45);color:#FCD34D;font-size:0.74rem;font-weight:800;cursor:pointer;">
+                    <i class="fas fa-rotate-right"></i> Tải lại
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         function isIOSDevice() {
             var ua = navigator.userAgent || '';
@@ -483,7 +530,7 @@
         (function() {
             var sub = document.getElementById('headerBrandSub');
             if (sub) {
-                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.2 • Veo 3.1' : 'Android & iOS v2.8.2 • Veo 3.1';
+                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.3 • Veo 3.1' : 'Android & iOS v2.8.3 • Veo 3.1';
             }
             // Hiển thị nút Cài App iOS hoặc Tải APK nếu khách đang mở qua trình duyệt Web khi quét mã QR (Ẩn đi nếu đã cài ra Màn hình chính iOS hoặc đã ở trong App APK)
             if (window.location.protocol.startsWith('http') && !isStandaloneInstalledApp()) {
@@ -2026,6 +2073,9 @@
                 if (player.getAttribute('data-src') !== fullFinalUrl) {
                     player.setAttribute('data-src', fullFinalUrl);
                     player.src = fullFinalUrl;
+                    if (isIOSDevice()) {
+                        setTimeout(() => prewarmIosVideoFile(fullFinalUrl, `${job.product || 'jin_motion'}.mp4`), 1200);
+                    }
                 }
             }
             if (job.status === 'completed' || (job.finalVideoUrl && ['stopped', 'error'].includes(job.status))) {
@@ -2140,46 +2190,356 @@
             } catch (_) {}
         }
 
-        async function downloadMobileVideoSmart(url, fileName) {
-            if (!url) return;
-            const cleanName = (fileName && fileName.endsWith('.mp4')) ? fileName : `${fileName || 'jin_motion_' + Date.now()}.mp4`;
-            if (window.AndroidBridge && typeof window.AndroidBridge.downloadVideo === 'function') {
-                window.AndroidBridge.downloadVideo(url, cleanName);
-                return;
+        // Bộ nhớ đệm video cho iPhone/iOS (giữ tối đa 2 video gần nhất trong RAM để bấm Lưu mở ngay Apple Share Sheet 0ms không bị iOS hủy User Gesture)
+        window._mobVideoFileCache = window._mobVideoFileCache || new Map();
+        window._mobVideoFetchInFlight = window._mobVideoFetchInFlight || new Map();
+        window._iosSaveModalState = window._iosSaveModalState || { url: '', cleanName: '', file: null, directUrl: '' };
+
+        function sanitizeMobileMp4Name(fileName) {
+            const raw = String(fileName || ('jin_motion_' + Date.now())).replace(/[^a-zA-Z0-9._-]/g, '_');
+            return raw.toLowerCase().endsWith('.mp4') ? raw : (raw + '.mp4');
+        }
+
+        function buildMobileDownloadUrl(url, cleanName) {
+            if (!url) return '';
+            if (url.includes('/video-file')) {
+                const sep = url.includes('?') ? '&' : '?';
+                let out = url;
+                if (!/[?&]download=/.test(out)) {
+                    out += `${sep}download=1`;
+                }
+                if (!/[?&]filename=/.test(out)) {
+                    out += `&filename=${encodeURIComponent(cleanName)}`;
+                }
+                return out;
             }
-            // Hỗ trợ iPhone / iPad (iOS) lưu thẳng vào ứng dụng Ảnh (Photos) hoặc Tệp (Files) qua iOS Native Share Sheet
-            if (isIOSDevice()) {
-                showMobileToast('🍎 Đang tải video về iPhone... Hãy chọn "Lưu video" (Save Video) để lưu vào Album Ảnh!', 5000);
-                try {
-                    const resp = await fetch(url);
-                    if (resp.ok) {
-                        const blob = await resp.blob();
-                        const videoFile = new File([blob], cleanName, { type: 'video/mp4' });
-                        if (navigator.canShare && navigator.canShare({ files: [videoFile] })) {
-                            await navigator.share({
-                                files: [videoFile],
-                                title: cleanName
-                            });
-                            showMobileToast('✅ Đã mở menu Lưu Video của iPhone!');
-                            return;
-                        }
-                        const blobUrl = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = blobUrl;
-                        a.download = cleanName;
-                        document.body.appendChild(a);
-                        a.click();
-                        setTimeout(() => {
-                            document.body.removeChild(a);
-                            URL.revokeObjectURL(blobUrl);
-                        }, 1500);
-                        return;
+            return url;
+        }
+
+        function cacheMobileVideoFile(url, file) {
+            try {
+                if (!url || !file) return;
+                const cache = window._mobVideoFileCache;
+                if (cache.has(url)) cache.delete(url);
+                cache.set(url, { file, cachedAt: Date.now() });
+                while (cache.size > 2) {
+                    const oldestKey = cache.keys().next().value;
+                    cache.delete(oldestKey);
+                }
+            } catch (_) {}
+        }
+
+        function canIosNativeShareVideoFile(videoFile) {
+            if (!videoFile || typeof navigator.share !== 'function') return false;
+            try {
+                if (typeof navigator.canShare === 'function') {
+                    return Boolean(navigator.canShare({ files: [videoFile] }));
+                }
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        async function fetchMobileVideoFileWithProgress(url, cleanName, onProgress, maxBytes = 60 * 1024 * 1024) {
+            const cached = window._mobVideoFileCache.get(url);
+            if (cached && cached.file) {
+                if (onProgress) onProgress(cached.file.size, cached.file.size, 100);
+                return cached.file;
+            }
+
+            let entry = window._mobVideoFetchInFlight.get(url);
+            if (!entry) {
+                const listeners = new Set();
+                const notify = (loaded, total, pct) => {
+                    listeners.forEach(fn => { try { fn(loaded, total, pct); } catch (_) {} });
+                };
+                const promise = (async () => {
+                    const resp = await fetch(url, { mode: 'cors', credentials: 'omit' });
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    const total = parseInt(resp.headers.get('content-length') || '0', 10) || 0;
+                    if (total > maxBytes) {
+                        throw new Error(`Video lớn hơn ${(maxBytes / 1024 / 1024).toFixed(0)}MB, hãy dùng nút Tải Về Ứng Dụng Tệp`);
                     }
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
+
+                    let mp4Blob = null;
+                    if (resp.body && typeof resp.body.getReader === 'function') {
+                        const reader = resp.body.getReader();
+                        const chunks = [];
+                        let loaded = 0;
+                        while (true) {
+                            const { done, value } = await reader.read();
+                            if (done) break;
+                            if (value) {
+                                chunks.push(value);
+                                loaded += value.byteLength;
+                                if (loaded > maxBytes) {
+                                    try { reader.cancel(); } catch (_) {}
+                                    throw new Error(`Video vượt quá ${(maxBytes / 1024 / 1024).toFixed(0)}MB, hãy dùng nút Tải Về Ứng Dụng Tệp`);
+                                }
+                                const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : Math.min(95, Math.round(15 + (loaded / (1024 * 1024)) * 6));
+                                notify(loaded, total, pct);
+                            }
+                        }
+                        mp4Blob = new Blob(chunks, { type: 'video/mp4' });
+                    } else {
+                        notify(0, total, 35);
+                        const rawBlob = await resp.blob();
+                        mp4Blob = new Blob([rawBlob], { type: 'video/mp4' });
+                    }
+
+                    if (!mp4Blob || mp4Blob.size < 1024) {
+                        throw new Error('Dữ liệu video trả về không hợp lệ');
+                    }
+                    const videoFile = new File([mp4Blob], cleanName, { type: 'video/mp4', lastModified: Date.now() });
+                    cacheMobileVideoFile(url, videoFile);
+                    notify(videoFile.size, videoFile.size, 100);
+                    return videoFile;
+                })().finally(() => {
+                    window._mobVideoFetchInFlight.delete(url);
+                });
+
+                entry = { promise, listeners };
+                window._mobVideoFetchInFlight.set(url, entry);
+            }
+
+            if (onProgress) entry.listeners.add(onProgress);
+            try {
+                return await entry.promise;
+            } finally {
+                if (onProgress) entry.listeners.delete(onProgress);
+            }
+        }
+
+        function prewarmIosVideoFile(url, fileName) {
+            if (!isIOSDevice() || !url) return;
+            const cleanName = sanitizeMobileMp4Name(fileName);
+            // Tải ngầm trước (giới hạn 40MB) để khi khách xem xong bấm "Tải Về Máy" sẽ bật ngay menu Lưu Video 0ms!
+            fetchMobileVideoFileWithProgress(url, cleanName, null, 40 * 1024 * 1024).catch(() => {});
+        }
+
+        function openIosSaveVideoModal(url, cleanName, directUrl) {
+            window._iosSaveModalState = { url, cleanName, file: null, directUrl };
+            const modal = document.getElementById('iosSaveVideoModal');
+            const statusEl = document.getElementById('iosSaveStatusText');
+            const progWrap = document.getElementById('iosSaveProgressWrap');
+            const progBar = document.getElementById('iosSaveProgressBar');
+            const progLabel = document.getElementById('iosSaveProgressLabel');
+            const errBox = document.getElementById('iosSaveErrorBox');
+            const actionsBox = document.getElementById('iosSaveActionsBox');
+            const directLink = document.getElementById('iosSaveDirectFilesLink');
+
+            if (directLink) {
+                directLink.href = directUrl || url;
+                directLink.setAttribute('download', cleanName);
+            }
+            if (errBox) { errBox.style.display = 'none'; errBox.innerHTML = ''; }
+            if (actionsBox) actionsBox.style.display = 'none';
+            if (progWrap) progWrap.style.display = 'block';
+            if (progBar) progBar.style.width = '10%';
+            if (progLabel) progLabel.textContent = 'Đang tải dữ liệu video...';
+            if (statusEl) statusEl.innerHTML = '⏳ Đang tải video về bộ nhớ iPhone... Vui lòng giữ nguyên màn hình trong vài giây nhé!';
+            if (modal) modal.style.display = 'flex';
+        }
+
+        function closeIosSaveVideoModal() {
+            const modal = document.getElementById('iosSaveVideoModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function setIosSaveModalReady(videoFile) {
+            const st = window._iosSaveModalState;
+            if (!st) return;
+            st.file = videoFile;
+            const sizeMb = (videoFile.size / (1024 * 1024)).toFixed(1);
+            const statusEl = document.getElementById('iosSaveStatusText');
+            const progWrap = document.getElementById('iosSaveProgressWrap');
+            const actionsBox = document.getElementById('iosSaveActionsBox');
+            const shareBtn = document.getElementById('iosSaveShareNowBtn');
+            const shareHint = document.getElementById('iosSaveShareHint');
+            const errBox = document.getElementById('iosSaveErrorBox');
+
+            if (progWrap) progWrap.style.display = 'none';
+            const canShare = canIosNativeShareVideoFile(videoFile);
+            if (canShare) {
+                if (statusEl) statusEl.innerHTML = `✅ <b>Đã tải xong video (${sizeMb} MB)!</b> Bấm nút màu xanh bên dưới để mở ngay bảng Lưu vào Album Ảnh iPhone:`;
+                if (actionsBox) actionsBox.style.display = 'block';
+                if (shareBtn) shareBtn.style.display = 'flex';
+                if (shareHint) shareHint.style.display = 'block';
+            } else {
+                if (statusEl) statusEl.innerHTML = `✅ <b>Đã sẵn sàng (${sizeMb} MB)!</b> Trình duyệt hiện tại không bật được menu Album Ảnh tự động — hãy bấm <b>"Tải Trực Tiếp Về Ứng Dụng Tệp"</b> hoặc sao chép link mở bằng <b>Safari</b>:`;
+                if (actionsBox) actionsBox.style.display = 'none';
+                if (errBox && !window.isSecureContext) {
+                    errBox.style.display = 'block';
+                    errBox.innerHTML = '💡 Mẹo: Bạn đang mở qua địa chỉ LAN HTTP (không bảo mật). Hãy dùng <b>Tải Về Ứng Dụng Tệp</b> hoặc mở App qua chế độ <b>4G / HTTPS</b> để hiện nút Lưu thẳng vào Album Ảnh!';
                 }
             }
-            window.open(url, '_blank');
+        }
+
+        // BẮT BUỘC đồng bộ (KHÔNG dùng async/await trước navigator.share) để giữ nguyên quyền User Gesture của iOS Safari & PWA!
+        function triggerIosNativeShareSync() {
+            const st = window._iosSaveModalState;
+            if (!st || !st.file) {
+                showMobileToast('⏳ Video đang tải, vui lòng đợi xong 100% nhé...');
+                return;
+            }
+            if (typeof navigator.share !== 'function') {
+                showMobileToast('⚠️ Trình duyệt không hỗ trợ menu Chia sẻ, hãy bấm nút Tải Về Tệp bên dưới!', 4500);
+                return;
+            }
+            try {
+                // Chỉ truyền { files: [file] } (KHÔNG truyền title/text) để iOS 15-18 luôn hiện tùy chọn "Lưu video" (Save Video)!
+                const p = navigator.share({ files: [st.file] });
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        closeIosSaveVideoModal();
+                        showMobileToast('✅ Đã lưu / chia sẻ video trên iPhone thành công!', 3500);
+                    }).catch((err) => {
+                        if (err && err.name === 'AbortError') return;
+                        const errBox = document.getElementById('iosSaveErrorBox');
+                        if (errBox) {
+                            errBox.style.display = 'block';
+                            errBox.innerHTML = `⚠️ iOS không mở được bảng Album Ảnh (${err && err.name ? err.name : 'Lỗi'}). Hãy bấm nút <b>"📂 Tải Trực Tiếp Về Ứng Dụng Tệp (Files)"</b> hoặc <b>"Sao chép link mở Safari"</b> bên dưới nhé!`;
+                        }
+                        showMobileToast('⚠️ Hãy bấm nút Tải Về Ứng Dụng Tệp bên dưới!', 4000);
+                    });
+                }
+            } catch (syncErr) {
+                const errBox = document.getElementById('iosSaveErrorBox');
+                if (errBox) {
+                    errBox.style.display = 'block';
+                    errBox.innerHTML = `⚠️ Trình duyệt bị hạn chế menu chia sẻ (${syncErr.message || syncErr.name}). Hãy bấm <b>"📂 Tải Trực Tiếp Về Ứng Dụng Tệp"</b> bên dưới!`;
+                }
+            }
+        }
+
+        async function copyIosSaveVideoLink() {
+            const st = window._iosSaveModalState;
+            const target = (st && (st.directUrl || st.url)) || mobileState.currentFinalVideoUrl || '';
+            if (!target) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(target);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = target;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showMobileToast('📋 Đã sao chép link video! Dán vào Safari để tải ngay về iPhone.', 4000);
+            } catch (_) {
+                showMobileToast('⚠️ Không thể sao chép tự động, hãy bấm "Tải Trực Tiếp Về Ứng Dụng Tệp"!', 3500);
+            }
+        }
+
+        function retryIosSaveFetch() {
+            const st = window._iosSaveModalState;
+            if (!st || !st.url) return;
+            window._mobVideoFileCache.delete(st.url);
+            startIosSaveDownloadFlow(st.url, st.cleanName, st.directUrl);
+        }
+
+        async function startIosSaveDownloadFlow(url, cleanName, directUrl) {
+            openIosSaveVideoModal(url, cleanName, directUrl);
+            const tStart = Date.now();
+            const progBar = document.getElementById('iosSaveProgressBar');
+            const progLabel = document.getElementById('iosSaveProgressLabel');
+            const statusEl = document.getElementById('iosSaveStatusText');
+            const errBox = document.getElementById('iosSaveErrorBox');
+
+            try {
+                const videoFile = await fetchMobileVideoFileWithProgress(url, cleanName, (loaded, total, pct) => {
+                    if (progBar) progBar.style.width = `${Math.max(8, pct)}%`;
+                    if (progLabel) {
+                        const loadedMb = (loaded / (1024 * 1024)).toFixed(1);
+                        if (total > 0) {
+                            const totalMb = (total / (1024 * 1024)).toFixed(1);
+                            progLabel.textContent = `${loadedMb} / ${totalMb} MB (${pct}%)`;
+                        } else {
+                            progLabel.textContent = `Đã tải ${loadedMb} MB...`;
+                        }
+                    }
+                });
+
+                setIosSaveModalReady(videoFile);
+
+                // Nếu tải cực nhanh (< 800ms), quyền chạm iOS vẫn còn hiệu lực -> thử bật luôn Share Sheet tự động; nếu bị hết hạn thì giữ nguyên nút xanh bấm 1 chạm 0ms!
+                if ((Date.now() - tStart) < 800 && canIosNativeShareVideoFile(videoFile)) {
+                    try {
+                        await navigator.share({ files: [videoFile] });
+                        closeIosSaveVideoModal();
+                        showMobileToast('✅ Đã lưu / chia sẻ video trên iPhone thành công!', 3500);
+                    } catch (autoErr) {
+                        if (autoErr && autoErr.name === 'AbortError') {
+                            closeIosSaveVideoModal();
+                        }
+                        // Nếu NotAllowedError: KHÔNG làm gì thêm — hộp thoại đã sẵn sàng nút xanh bấm 1 chạm (0ms) ngay trước mặt khách!
+                    }
+                }
+            } catch (err) {
+                const progWrap = document.getElementById('iosSaveProgressWrap');
+                if (progWrap) progWrap.style.display = 'none';
+                if (statusEl) statusEl.innerHTML = '⚠️ Không tải nhanh qua bộ nhớ tạm được — bạn vẫn có thể tải trực tiếp về máy ngay bên dưới:';
+                if (errBox) {
+                    errBox.style.display = 'block';
+                    errBox.innerHTML = `Chi tiết: ${err && err.message ? err.message : 'Kết nối chậm/đứt quãng'}. Hãy bấm <b>"📂 Tải Trực Tiếp Về Ứng Dụng Tệp (Files)"</b> hoặc bấm <b>"Tải lại"</b>.`;
+                }
+            }
+        }
+
+        function downloadMobileVideoSmart(url, fileName) {
+            if (!url) return;
+            const cleanName = sanitizeMobileMp4Name(fileName);
+            const directUrl = buildMobileDownloadUrl(url, cleanName);
+
+            if (window.AndroidBridge && typeof window.AndroidBridge.downloadVideo === 'function') {
+                window.AndroidBridge.downloadVideo(directUrl || url, cleanName);
+                return;
+            }
+
+            // Hỗ trợ iPhone / iPad (iOS Safari + App Màn hình chính + .mobileconfig WebClip)
+            if (isIOSDevice()) {
+                const cached = window._mobVideoFileCache.get(url);
+                // NHÁNH SIÊU TỐC 0ms: Video đã được tải sẵn trong RAM -> gọi navigator.share() ĐỒNG BỘ NGAY TRONG CÚ CHẠM!
+                if (cached && cached.file && canIosNativeShareVideoFile(cached.file)) {
+                    window._iosSaveModalState = { url, cleanName, file: cached.file, directUrl };
+                    try {
+                        const p = navigator.share({ files: [cached.file] });
+                        if (p && typeof p.then === 'function') {
+                            p.then(() => {
+                                showMobileToast('✅ Đã mở menu Lưu Video của iPhone!');
+                            }).catch((err) => {
+                                if (err && err.name === 'AbortError') return;
+                                openIosSaveVideoModal(url, cleanName, directUrl);
+                                setIosSaveModalReady(cached.file);
+                            });
+                        }
+                        return;
+                    } catch (_) {
+                        openIosSaveVideoModal(url, cleanName, directUrl);
+                        setIosSaveModalReady(cached.file);
+                        return;
+                    }
+                }
+                // NHÁNH TẢI CÓ TIẾN ĐỘ + NÚT CHẠM 0ms: Tránh tuyệt đối lỗi iOS hủy User Gesture sau khi tải xong!
+                startIosSaveDownloadFlow(url, cleanName, directUrl);
+                return;
+            }
+
+            // Android trình duyệt / Máy tính: Tải trực tiếp file .mp4 bằng Content-Disposition: attachment
+            const a = document.createElement('a');
+            a.href = directUrl || url;
+            a.download = cleanName;
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                if (a.parentNode) a.parentNode.removeChild(a);
+            }, 500);
         }
 
         function downloadFinalVideoToPhone() {
