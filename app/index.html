@@ -188,7 +188,7 @@
     </div>
 
     <script>
-        var APK_CLEAN_URL = 'https://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro_v281.apk';
+        var APK_CLEAN_URL = 'https://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro.apk';
         var IOS_PROFILE_URL = 'https://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro_iOS.mobileconfig';
         var ua = navigator.userAgent || '';
         var isZalo = /Zalo/i.test(ua);
@@ -224,9 +224,9 @@
 
         function downloadApkClean() {
             if (isZalo && isAndroid) {
-                window.location.href = 'intent://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro_v281.apk#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;end';
+                window.location.href = 'intent://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro.apk#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;end';
                 setTimeout(function() {
-                    window.location.href = 'intent://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro_v281.apk#Intent;scheme=https;action=android.intent.action.VIEW;end';
+                    window.location.href = 'intent://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro.apk#Intent;scheme=https;action=android.intent.action.VIEW;end';
                 }, 1200);
                 return;
             }

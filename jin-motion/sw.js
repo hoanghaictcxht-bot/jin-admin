@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jin-motion-pwa-v283';
+const CACHE_NAME = 'jin-motion-pwa-v285';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(

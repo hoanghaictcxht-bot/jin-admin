@@ -1,4 +1,4 @@
-// JIN Admin Service Worker v1.1 - Network First (Always Fresh)
+// JIN Admin Service Worker v1.2 - Network First & Zero API Cache
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });

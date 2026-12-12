@@ -62,7 +62,8 @@ public class MainActivity extends Activity {
             settings.setAllowFileAccessFromFileURLs(true);
             settings.setAllowUniversalAccessFromFileURLs(true);
         }
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
 
         webView.addJavascriptInterface(new WebAppInterface(this), "AndroidBridge");
 
@@ -77,6 +78,12 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 return false;
+            }
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                if (failingUrl != null && failingUrl.contains("github.io/jin-admin")) {
+                    view.loadUrl("file:///android_asset/index.html");
+                }
             }
         });
 
@@ -135,7 +142,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl("https://hoanghaictcxht-bot.github.io/jin-admin/index.html?v=" + System.currentTimeMillis());
     }
 
     @Override

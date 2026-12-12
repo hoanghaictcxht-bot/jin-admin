@@ -689,45 +689,138 @@ async function createOfflineKey(hwid, expireTimestamp, plan = 'vip') {
     return `JIN-${p.toUpperCase()}-${hwidShort}-${expHex}-${sig}`;
 }
 
-function b64EncodeUtf8(str) { return btoa(unescape(encodeURIComponent(str))); }
-function b64DecodeUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(/\s+/g, '')))); }
+function b64EncodeUtf8(str) {
+    try {
+        const bytes = new TextEncoder().encode(String(str || ''));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+    } catch (_) {
+        return btoa(unescape(encodeURIComponent(String(str || ''))));
+    }
+}
+function b64DecodeUtf8(b64) {
+    const clean = String(b64 || '').replace(/\s+/g, '');
+    try {
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+    } catch (_) {
+        return decodeURIComponent(escape(atob(clean)));
+    }
+}
+
+function ensureActiveToken() {
+    if (ACTIVE_TOKEN) return true;
+    const saved = localStorage.getItem('jin_admin_pin6');
+    if (saved) {
+        ACTIVE_TOKEN = decryptTokenWithPin6(saved);
+        return Boolean(ACTIVE_TOKEN);
+    }
+    return false;
+}
 
 async function ghReq(method, path, body = null) {
-    const headers = { 'Authorization': `token ${ACTIVE_TOKEN}`, 'Accept': 'application/vnd.github+json' };
+    if (!ensureActiveToken()) {
+        return { ok: false, status: 401, data: { message: 'Chưa đăng nhập mã PIN Admin' } };
+    }
+    const headers = {
+        'Authorization': `Bearer ${ACTIVE_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+    };
     if (body) headers['Content-Type'] = 'application/json';
-    const res = await fetch(`https://api.github.com${path}`, {
-        method, headers, body: body ? JSON.stringify(body) : null
-    });
-    const data = await res.json().catch(() => ({}));
-    return { status: res.status, data };
+    let url = `https://api.github.com${path}`;
+    if (String(method).toUpperCase() === 'GET') {
+        url += (url.includes('?') ? '&' : '?') + `_t=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+    try {
+        const res = await fetch(url, {
+            method,
+            headers,
+            cache: 'no-store',
+            body: body ? JSON.stringify(body) : null
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+    } catch (err) {
+        return { ok: false, status: 0, data: { message: err?.message || 'Lỗi kết nối mạng tới GitHub' } };
+    }
 }
 
 async function readCloudJson(filePath) {
     const r = await ghReq('GET', `/repos/${CLOUD_OWNER}/${CLOUD_REPO}/contents/${filePath}`);
     if (r.status === 200 && r.data && r.data.content) {
-        return { exists: true, sha: r.data.sha, json: JSON.parse(b64DecodeUtf8(r.data.content)) };
+        try {
+            return { exists: true, status: 200, sha: r.data.sha, json: JSON.parse(b64DecodeUtf8(r.data.content)) };
+        } catch (parseErr) {
+            return { exists: false, status: 500, sha: r.data.sha || null, json: null, error: 'Lỗi giải mã JSON Cloud: ' + parseErr.message };
+        }
     }
-    return { exists: false, sha: null, json: null };
+    if (r.status === 404) {
+        return { exists: false, status: 404, sha: null, json: null };
+    }
+    return {
+        exists: false,
+        status: r.status || 0,
+        sha: null,
+        json: null,
+        error: r.data?.message || `GitHub HTTP ${r.status || 'Network Error'}`
+    };
 }
 
-async function writeCloudJson(filePath, jsonContent, commitMsg, sha = null) {
-    for (let attempt = 0; attempt < 3; attempt++) {
-        let curSha = sha;
-        if (!curSha && attempt > 0) {
-            const cur = await readCloudJson(filePath);
-            curSha = cur.sha;
+let _cloudWriteChain = Promise.resolve();
+
+async function mutateCloudJson(filePath, mutatorFn, commitMsg) {
+    const runTask = async () => {
+        if (!ensureActiveToken()) {
+            return { ok: false, status: 401, message: 'Chưa mở khóa PIN Admin! Hãy nhập PIN 227766.' };
         }
-        const payload = { message: commitMsg, content: b64EncodeUtf8(JSON.stringify(jsonContent, null, 2)) };
-        if (curSha) payload.sha = curSha;
-        const r = await ghReq('PUT', `/repos/${CLOUD_OWNER}/${CLOUD_REPO}/contents/${filePath}`, payload);
-        if (r.status === 200 || r.status === 201) return true;
-        sha = null;
-    }
-    return false;
+        let lastErr = 'Không rõ nguyên nhân';
+        let lastStatus = 0;
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const cur = await readCloudJson(filePath);
+            if (!cur.exists && cur.status !== 404) {
+                lastStatus = cur.status || 0;
+                lastErr = cur.error || `Không đọc được dữ liệu Cloud (HTTP ${lastStatus})`;
+                await new Promise(r => setTimeout(r, 500 * (attempt + 1)));
+                continue;
+            }
+            const baseDb = (cur.exists && cur.json && typeof cur.json === 'object')
+                ? cur.json
+                : { updated_at: new Date().toISOString(), records: {}, pre_approvals: {}, mobile_vip_keys: {} };
+            const nextDb = await mutatorFn(baseDb);
+            if (nextDb === false) {
+                return { ok: false, status: 400, message: 'Không tìm thấy bản ghi cần cập nhật.' };
+            }
+            const payload = {
+                message: commitMsg,
+                content: b64EncodeUtf8(JSON.stringify(nextDb, null, 2))
+            };
+            if (cur.sha) payload.sha = cur.sha;
+            const r = await ghReq('PUT', `/repos/${CLOUD_OWNER}/${CLOUD_REPO}/contents/${filePath}`, payload);
+            if (r.status === 200 || r.status === 201) {
+                return { ok: true, status: r.status, db: nextDb, sha: r.data?.content?.sha || null };
+            }
+            lastStatus = r.status || 0;
+            lastErr = r.data?.message || `GitHub PUT HTTP ${lastStatus}`;
+            // 409 Conflict / 422 SHA mismatch -> đợi ngắn rồi đọc lại bản mới nhất & gộp lại
+            if (r.status === 409 || r.status === 422 || r.status === 0 || r.status >= 500) {
+                await new Promise(r => setTimeout(r, 450 * (attempt + 1)));
+                continue;
+            }
+            break;
+        }
+        return { ok: false, status: lastStatus, message: `${lastErr} (HTTP ${lastStatus})` };
+    };
+    const p = _cloudWriteChain.then(runTask, runTask);
+    _cloudWriteChain = p.catch(() => {});
+    return p;
 }
 
 async function loadCloudData(notify = false) {
-    if (!ACTIVE_TOKEN) return;
+    if (!ensureActiveToken()) return;
     const btn = document.getElementById('btnRefresh');
     if (btn) btn.textContent = '⏳ Đang tải...';
     try {
@@ -739,16 +832,24 @@ async function loadCloudData(notify = false) {
             }
           }
         }`;
-        const res = await fetch('https://api.github.com/graphql', {
+        const res = await fetch(`https://api.github.com/graphql?_t=${Date.now()}`, {
             method: 'POST',
-            headers: { 'Authorization': `bearer ${ACTIVE_TOKEN}`, 'Content-Type': 'application/json' },
+            cache: 'no-store',
+            headers: {
+                'Authorization': `Bearer ${ACTIVE_TOKEN}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/vnd.github+json'
+            },
             body: JSON.stringify({ query })
         });
-        const gql = await res.json();
+        const gql = await res.json().catch(() => ({}));
         const repo = gql?.data?.repository || {};
         let cloudDb = { records: {}, pre_approvals: {} };
         if (repo.licensesFile?.text) {
             try { cloudDb = JSON.parse(repo.licensesFile.text); } catch (_) {}
+        } else {
+            const restCur = await readCloudJson('licenses/cloud_licenses.json');
+            if (restCur.exists && restCur.json) cloudDb = restCur.json;
         }
         if (!cloudDb.records) cloudDb.records = {};
 
@@ -1094,27 +1195,30 @@ async function createMobileVipKeyCloud() {
     const key = customCode || (phone.length >= 4 ? `JINVIP-${phone.slice(-4)}-${generateRandomVipCode().split('-').pop()}` : generateRandomVipCode('JINVIP'));
 
     showMsg(`☁️ Đang tạo Mã VIP ${key} trên Cloud...`);
-    const cur = await readCloudJson('licenses/cloud_licenses.json');
-    const db = cur.json || { updated_at: new Date().toISOString(), records: {}, pre_approvals: {}, mobile_vip_keys: {} };
-    if (!db.mobile_vip_keys) db.mobile_vip_keys = {};
-
     const expMs = days >= 9999 ? 4102444800000 : (Date.now() + days * 86400000);
-    const nowIso = new Date().toISOString();
-    db.mobile_vip_keys[key] = {
-        key,
-        customerName: name,
-        customerPhone: phone,
-        totalCredits: credits,
-        usedCredits: 0,
-        creditsLeft: credits >= 99999 ? 999999 : credits,
-        freeRetriesPerVideo: freeRetries,
-        expiresAt: new Date(expMs).toISOString(),
-        active: true,
-        createdAt: nowIso,
-        updatedAt: nowIso
-    };
-    db.updated_at = nowIso;
-    await writeCloudJson('licenses/cloud_licenses.json', db, `Create Mobile VIP ${key} (${name})`, cur.sha);
+    const res = await mutateCloudJson('licenses/cloud_licenses.json', (db) => {
+        if (!db.mobile_vip_keys) db.mobile_vip_keys = {};
+        const nowIso = new Date().toISOString();
+        db.mobile_vip_keys[key] = {
+            key,
+            customerName: name,
+            customerPhone: phone,
+            totalCredits: credits,
+            usedCredits: 0,
+            creditsLeft: credits >= 99999 ? 999999 : credits,
+            freeRetriesPerVideo: freeRetries,
+            expiresAt: new Date(expMs).toISOString(),
+            active: true,
+            createdAt: nowIso,
+            updatedAt: nowIso
+        };
+        db.updated_at = nowIso;
+        return db;
+    }, `Create Mobile VIP ${key} (${name})`);
+
+    if (!res.ok) {
+        return showMsg(`❌ Lỗi tạo Mã VIP trên Cloud: ${res.message}`, true);
+    }
 
     const msg = buildMobileCustomerZaloMessage(key, name, phone, credits, days, freeRetries);
     await copyTextSafe(msg);
@@ -1123,56 +1227,60 @@ async function createMobileVipKeyCloud() {
     if (document.getElementById('mobVipPhone')) document.getElementById('mobVipPhone').value = '';
     if (document.getElementById('mobVipCustomCode')) document.getElementById('mobVipCustomCode').value = '';
 
-    showMsg(`🎉 Đã tạo ${key} & Copy tin nhắn Zalo gửi khách!`);
+    showMsg(`🎉 Đã tạo ${key} lên Cloud & Copy tin nhắn Zalo gửi khách!`);
     loadCloudData(false);
 }
 
 async function updateMobileVipKeyAction(key, action, val) {
     showMsg(`☁️ Đang cập nhật ${key}...`);
-    const cur = await readCloudJson('licenses/cloud_licenses.json');
-    const db = cur.json || { updated_at: new Date().toISOString(), records: {}, pre_approvals: {}, mobile_vip_keys: {} };
-    if (!db.mobile_vip_keys || !db.mobile_vip_keys[key]) return showMsg('❌ Không tìm thấy mã này!', true);
+    const res = await mutateCloudJson('licenses/cloud_licenses.json', (db) => {
+        if (!db.mobile_vip_keys || !db.mobile_vip_keys[key]) return false;
+        const entry = db.mobile_vip_keys[key];
+        const now = Date.now();
+        const nowIso = new Date(now).toISOString();
 
-    const entry = db.mobile_vip_keys[key];
-    const now = Date.now();
-    const nowIso = new Date(now).toISOString();
+        if (action === 'add_credits') {
+            entry.totalCredits = Math.max(1, Number(entry.totalCredits || 0) + Number(val || 20));
+        } else if (action === 'extend_days') {
+            const curExp = entry.expiresAt ? new Date(entry.expiresAt).getTime() : now;
+            const base = curExp > now ? curExp : now;
+            entry.expiresAt = new Date(base + Number(val || 30) * 86400000).toISOString();
+            entry.active = true;
+        } else if (action === 'reset_used') {
+            entry.usedCredits = 0;
+            entry.resetUsedAt = nowIso;
+        } else if (action === 'lock') {
+            entry.active = false;
+        } else if (action === 'unlock') {
+            entry.active = true;
+        }
 
-    if (action === 'add_credits') {
-        entry.totalCredits = Math.max(1, Number(entry.totalCredits || 0) + Number(val || 20));
-    } else if (action === 'extend_days') {
-        const curExp = entry.expiresAt ? new Date(entry.expiresAt).getTime() : now;
-        const base = curExp > now ? curExp : now;
-        entry.expiresAt = new Date(base + Number(val || 30) * 86400000).toISOString();
-        entry.active = true;
-    } else if (action === 'reset_used') {
-        entry.usedCredits = 0;
-        entry.resetUsedAt = nowIso;
-    } else if (action === 'lock') {
-        entry.active = false;
-    } else if (action === 'unlock') {
-        entry.active = true;
+        entry.creditsLeft = Number(entry.totalCredits) >= 99999
+            ? 999999
+            : Math.max(0, Number(entry.totalCredits || 0) - Number(entry.usedCredits || 0));
+        entry.updatedAt = nowIso;
+        db.updated_at = nowIso;
+        return db;
+    }, `Update Mobile VIP ${key} (${action})`);
+
+    if (!res.ok) {
+        return showMsg(`❌ Không cập nhật được ${key}: ${res.message}`, true);
     }
-
-    entry.creditsLeft = Number(entry.totalCredits) >= 99999
-        ? 999999
-        : Math.max(0, Number(entry.totalCredits || 0) - Number(entry.usedCredits || 0));
-    entry.updatedAt = nowIso;
-    db.updated_at = nowIso;
-
-    await writeCloudJson('licenses/cloud_licenses.json', db, `Update Mobile VIP ${key} (${action})`, cur.sha);
-    showMsg(`✅ Đã cập nhật ${key} thành công!`);
+    showMsg(`✅ Đã cập nhật ${key} lên Cloud thành công!`);
     loadCloudData(false);
 }
 
 async function deleteMobileVipKeyCloud(key) {
     if (!confirm(`Xóa Mã VIP App Android ${key}?`)) return;
     showMsg(`🗑️ Đang xóa ${key}...`);
-    const cur = await readCloudJson('licenses/cloud_licenses.json');
-    if (cur.exists && cur.json?.mobile_vip_keys?.[key]) {
-        delete cur.json.mobile_vip_keys[key];
-        cur.json.updated_at = new Date().toISOString();
-        await writeCloudJson('licenses/cloud_licenses.json', cur.json, `Delete Mobile VIP ${key}`, cur.sha);
-    }
+    const res = await mutateCloudJson('licenses/cloud_licenses.json', (db) => {
+        if (db.mobile_vip_keys && db.mobile_vip_keys[key]) {
+            delete db.mobile_vip_keys[key];
+            db.updated_at = new Date().toISOString();
+        }
+        return db;
+    }, `Delete Mobile VIP ${key}`);
+    if (!res.ok) return showMsg(`❌ Lỗi xóa ${key}: ${res.message}`, true);
     showMsg(`🗑️ Đã xóa ${key}!`);
     loadCloudData(false);
 }
@@ -1191,62 +1299,91 @@ async function generateSignedMobileVipKeyNow() {
 }
 
 async function grantHwid(hwid, action, days, extraName = '', extraPhone = '') {
-    showMsg(`☁️ Đang xử lý ${hwid}...`);
-    const cur = await readCloudJson('licenses/cloud_licenses.json');
-    const db = cur.json || { updated_at: new Date().toISOString(), records: {}, pre_approvals: {} };
-    if (!db.records) db.records = {};
     const targetHwid = normalizeHwid(hwid);
-    const existing = db.records[targetHwid] || {};
-    const now = Date.now();
-    let status = existing.status || 'active';
-    let expireTimestamp = Number(existing.expireTimestamp || now);
-    let locked = Boolean(existing.locked);
+    if (!targetHwid || targetHwid.length < 10) {
+        return showMsg('⚠️ Mã máy HWID không hợp lệ!', true);
+    }
+    showMsg(`☁️ Đang kích hoạt Online cho ${targetHwid}...`);
+    let finalRecord = null;
+    const res = await mutateCloudJson('licenses/cloud_licenses.json', async (db) => {
+        if (!db.records) db.records = {};
+        const existing = db.records[targetHwid] || {};
+        const now = Date.now();
+        let status = existing.status || 'active';
+        let expireTimestamp = Number(existing.expireTimestamp || now);
+        let locked = Boolean(existing.locked);
 
-    if (action === 'lock') {
-        locked = true;
-        status = 'revoked';
-    } else if (action === 'unlock') {
-        locked = false;
-        status = 'active';
-        if (expireTimestamp <= now) expireTimestamp = now + (days || 30) * 86400000;
-    } else if (action === 'trial') {
-        locked = false;
-        status = 'trial';
-        expireTimestamp = now + Number(days || 3) * 86400000;
-    } else if (action === 'update_info') {
-        // Giữ nguyên thời hạn
-    } else {
-        locked = false;
-        status = 'active';
-        if (Number(days) >= 9999) {
-            expireTimestamp = 4102444800000;
+        if (action === 'lock') {
+            locked = true;
+            status = 'revoked';
+        } else if (action === 'unlock') {
+            locked = false;
+            status = 'active';
+            if (expireTimestamp <= now) expireTimestamp = now + (days || 30) * 86400000;
+        } else if (action === 'trial') {
+            locked = false;
+            status = 'trial';
+            expireTimestamp = now + Number(days || 3) * 86400000;
+        } else if (action === 'update_info') {
+            // Giữ nguyên thời hạn
         } else {
-            const base = (expireTimestamp > now && existing.status === 'active') ? expireTimestamp : now;
-            expireTimestamp = base + Number(days || 365) * 86400000;
+            locked = false;
+            status = 'active';
+            if (Number(days) >= 9999) {
+                expireTimestamp = 4102444800000;
+            } else {
+                const base = (expireTimestamp > now && existing.status === 'active') ? expireTimestamp : now;
+                expireTimestamp = base + Number(days || 365) * 86400000;
+            }
         }
+
+        const sig = await signRecord(targetHwid, expireTimestamp, status, locked);
+        const licKey = status === 'trial' ? 'TRIAL-CLOUD' : await createOfflineKey(targetHwid, expireTimestamp, 'vip');
+
+        finalRecord = {
+            ...existing,
+            hwid: targetHwid,
+            status,
+            plan: 'vip',
+            days: Number(days || existing.days || 365),
+            expireTimestamp,
+            expire_at: new Date(expireTimestamp).toISOString(),
+            license_key: licKey,
+            locked,
+            customer_name: extraName !== '' ? extraName : (existing.customer_name || ''),
+            customer_phone: extraPhone !== '' ? extraPhone : (existing.customer_phone || ''),
+            updated_at: new Date().toISOString(),
+            sig
+        };
+        db.records[targetHwid] = finalRecord;
+        db.updated_at = new Date().toISOString();
+        return db;
+    }, `Mobile Admin ${action} ${targetHwid}`);
+
+    if (!res.ok) {
+        return showMsg(`❌ Kích hoạt Online thất bại cho ${targetHwid}: ${res.message}`, true);
     }
 
-    const sig = await signRecord(targetHwid, expireTimestamp, status, locked);
-    const licKey = status === 'trial' ? 'TRIAL-CLOUD' : await createOfflineKey(targetHwid, expireTimestamp, 'vip');
+    // Đồng bộ luôn cờ trạng thái sang file devices/<HWID>.json (giống hệt bản Admin PC!) để tắt ngay badge Chờ duyệt
+    if (finalRecord) {
+        try {
+            const devCur = await readCloudJson(`devices/${targetHwid}.json`);
+            if (devCur.exists && devCur.json) {
+                await mutateCloudJson(`devices/${targetHwid}.json`, (dev) => {
+                    dev.requested_activation = false;
+                    if (finalRecord.customer_name) dev.customer_name = finalRecord.customer_name;
+                    if (finalRecord.customer_phone) dev.customer_phone = finalRecord.customer_phone;
+                    dev.ok = !finalRecord.locked && finalRecord.expireTimestamp > Date.now();
+                    dev.is_trial = (finalRecord.status === 'trial');
+                    dev.is_revoked = Boolean(finalRecord.locked);
+                    dev.expire_at = finalRecord.expire_at;
+                    return dev;
+                }, `Mobile Sync device state ${targetHwid}`);
+            }
+        } catch (_) {}
+    }
 
-    db.records[targetHwid] = {
-        ...existing,
-        hwid: targetHwid,
-        status,
-        plan: 'vip',
-        days: Number(days || existing.days || 365),
-        expireTimestamp,
-        expire_at: new Date(expireTimestamp).toISOString(),
-        license_key: licKey,
-        locked,
-        customer_name: extraName !== '' ? extraName : (existing.customer_name || ''),
-        customer_phone: extraPhone !== '' ? extraPhone : (existing.customer_phone || ''),
-        updated_at: new Date().toISOString(),
-        sig
-    };
-    db.updated_at = new Date().toISOString();
-    await writeCloudJson('licenses/cloud_licenses.json', db, `Mobile Admin ${action} ${targetHwid}`, cur.sha);
-    showMsg(`🎉 Đã cập nhật thành công cho ${targetHwid}!`);
+    showMsg(`🎉 Đã kích hoạt Online thành công cho ${targetHwid}! Máy khách sẽ tự mở khóa trong ~20 giây.`);
     loadCloudData(false);
 }
 
@@ -1261,11 +1398,14 @@ async function editCustomerMobile(hwid, curName, curPhone) {
 async function deleteDeviceMobile(hwid) {
     if (!confirm(`Xóa máy ${hwid} khỏi danh sách?`)) return;
     showMsg(`🗑️ Đang xóa ${hwid}...`);
-    const cur = await readCloudJson('licenses/cloud_licenses.json');
-    if (cur.exists && cur.json?.records?.[hwid]) {
-        delete cur.json.records[hwid];
-        await writeCloudJson('licenses/cloud_licenses.json', cur.json, `Delete ${hwid}`, cur.sha);
-    }
+    const res = await mutateCloudJson('licenses/cloud_licenses.json', (db) => {
+        if (db.records && db.records[hwid]) {
+            delete db.records[hwid];
+            db.updated_at = new Date().toISOString();
+        }
+        return db;
+    }, `Delete ${hwid}`);
+    if (!res.ok) return showMsg(`❌ Lỗi xóa trên Cloud: ${res.message}`, true);
     const devFile = await ghReq('GET', `/repos/${CLOUD_OWNER}/${CLOUD_REPO}/contents/devices/${hwid}.json`);
     if (devFile.status === 200 && devFile.data?.sha) {
         await ghReq('DELETE', `/repos/${CLOUD_OWNER}/${CLOUD_REPO}/contents/devices/${hwid}.json`, {
@@ -1286,45 +1426,50 @@ async function createPhonePreApproval() {
     if (!phone || phone.length < 8) return showMsg('⚠️ Vui lòng nhập SĐT Zalo hợp lệ!', true);
 
     showMsg(`☁️ Đang cấp quyền SĐT ${phone} (PC + App Android)...`);
-    const cur = await readCloudJson('licenses/cloud_licenses.json');
-    const db = cur.json || { updated_at: new Date().toISOString(), records: {}, pre_approvals: {}, mobile_vip_keys: {} };
-    if (!db.pre_approvals) db.pre_approvals = {};
-    if (!db.mobile_vip_keys) db.mobile_vip_keys = {};
+    let autoVipKey = '';
+    const res = await mutateCloudJson('licenses/cloud_licenses.json', (db) => {
+        if (!db.pre_approvals) db.pre_approvals = {};
+        if (!db.mobile_vip_keys) db.mobile_vip_keys = {};
 
-    const existingPre = db.pre_approvals[phone] || {};
-    const autoVipKey = existingPre.mobile_vip_key || `JINVIP-${phone.slice(-4)}-${generateRandomVipCode().split('-').pop()}`;
-    const expMs = days >= 9999 ? 4102444800000 : (Date.now() + days * 86400000);
-    const nowIso = new Date().toISOString();
+        const existingPre = db.pre_approvals[phone] || {};
+        autoVipKey = existingPre.mobile_vip_key || `JINVIP-${phone.slice(-4)}-${generateRandomVipCode().split('-').pop()}`;
+        const expMs = days >= 9999 ? 4102444800000 : (Date.now() + days * 86400000);
+        const nowIso = new Date().toISOString();
 
-    db.pre_approvals[phone] = {
-        phone,
-        customer_name: name,
-        days,
-        plan: 'vip',
-        max_devices: max,
-        allow_mobile: true,
-        mobile_credits: mobileCredits,
-        mobile_vip_key: autoVipKey,
-        bound_hwids: existingPre.bound_hwids || [],
-        created_at: nowIso
-    };
+        db.pre_approvals[phone] = {
+            phone,
+            customer_name: name,
+            days,
+            plan: 'vip',
+            max_devices: max,
+            allow_mobile: true,
+            mobile_credits: mobileCredits,
+            mobile_vip_key: autoVipKey,
+            bound_hwids: existingPre.bound_hwids || [],
+            created_at: nowIso
+        };
 
-    db.mobile_vip_keys[autoVipKey] = {
-        key: autoVipKey,
-        customerName: name || `Khách SĐT ${phone}`,
-        customerPhone: phone,
-        totalCredits: mobileCredits,
-        usedCredits: db.mobile_vip_keys[autoVipKey]?.usedCredits || 0,
-        creditsLeft: mobileCredits >= 99999 ? 999999 : mobileCredits,
-        freeRetriesPerVideo: 3,
-        expiresAt: new Date(expMs).toISOString(),
-        active: true,
-        createdAt: nowIso,
-        updatedAt: nowIso
-    };
+        db.mobile_vip_keys[autoVipKey] = {
+            key: autoVipKey,
+            customerName: name || `Khách SĐT ${phone}`,
+            customerPhone: phone,
+            totalCredits: mobileCredits,
+            usedCredits: db.mobile_vip_keys[autoVipKey]?.usedCredits || 0,
+            creditsLeft: mobileCredits >= 99999 ? 999999 : mobileCredits,
+            freeRetriesPerVideo: 3,
+            expiresAt: new Date(expMs).toISOString(),
+            active: true,
+            createdAt: nowIso,
+            updatedAt: nowIso
+        };
+        db.updated_at = nowIso;
+        return db;
+    }, `Mobile Pre-approve ${phone} (PC + Mobile VIP)`);
 
-    db.updated_at = nowIso;
-    await writeCloudJson('licenses/cloud_licenses.json', db, `Mobile Pre-approve ${phone} (PC + Mobile VIP)`, cur.sha);
+    if (!res.ok) {
+        return showMsg(`❌ Cấp quyền SĐT thất bại: ${res.message}`, true);
+    }
+
     document.getElementById('prePhone').value = '';
     document.getElementById('preName').value = '';
 
@@ -1336,13 +1481,16 @@ async function createPhonePreApproval() {
 
 async function deletePrePhone(phone) {
     if (!confirm(`Xóa cấp quyền của SĐT ${phone}?`)) return;
-    const cur = await readCloudJson('licenses/cloud_licenses.json');
-    if (cur.exists && cur.json?.pre_approvals?.[phone]) {
-        delete cur.json.pre_approvals[phone];
-        await writeCloudJson('licenses/cloud_licenses.json', cur.json, `Delete phone ${phone}`, cur.sha);
-        showMsg(`🗑️ Đã xóa SĐT ${phone}`);
-        loadCloudData(false);
-    }
+    const res = await mutateCloudJson('licenses/cloud_licenses.json', (db) => {
+        if (db.pre_approvals && db.pre_approvals[phone]) {
+            delete db.pre_approvals[phone];
+            db.updated_at = new Date().toISOString();
+        }
+        return db;
+    }, `Delete phone ${phone}`);
+    if (!res.ok) return showMsg(`❌ Lỗi xóa SĐT ${phone}: ${res.message}`, true);
+    showMsg(`🗑️ Đã xóa SĐT ${phone}`);
+    loadCloudData(false);
 }
 
 async function manualGrantHwid() {

@@ -390,11 +390,11 @@
             <img src="https://hoanghaictcxht-bot.github.io/jin-admin/icon.png" onerror="this.src='icon.png'" alt="JIN MOTION" class="brand-logo" />
             <div>
                 <div class="brand-title">JIN MOTION PRO</div>
-                <div id="headerBrandSub" class="brand-sub">iOS &amp; Android v2.8.2 • Veo 3.1</div>
+                <div id="headerBrandSub" class="brand-sub">iOS &amp; Android v2.8.5 • Veo 3.1</div>
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-            <a id="headerDownloadApkBtn" href="https://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro_v281.apk" onclick="return downloadApkSmart(event)" style="display:none;text-decoration:none;background:linear-gradient(135deg,#EC4899,#8B5CF6);color:#fff;font-size:0.7rem;font-weight:900;padding:6px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 10px rgba(236,72,153,0.45);">
+            <a id="headerDownloadApkBtn" href="https://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro.apk" onclick="return downloadApkSmart(event)" style="display:none;text-decoration:none;background:linear-gradient(135deg,#EC4899,#8B5CF6);color:#fff;font-size:0.7rem;font-weight:900;padding:6px 10px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 10px rgba(236,72,153,0.45);">
                 <i class="fas fa-download"></i> <span id="headerInstallBtnText">Tải App</span>
             </a>
             <div id="connStatusPill" class="conn-pill" onclick="switchMobileTab('connect')">
@@ -522,7 +522,7 @@
             // Nếu khách đang mở trong Zalo WebView trên Android, tự động gọi Android Intent mở bằng Chrome để tải file .apk chuẩn không bị Zalo báo lỗi định dạng
             if (/Zalo/i.test(ua) && /Android/i.test(ua)) {
                 if (e) e.preventDefault();
-                window.location.href = 'intent://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro_v281.apk#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;end';
+                window.location.href = 'intent://hoanghaictcxht-bot.github.io/jin-admin/JIN_Motion_Pro.apk#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;end';
                 return false;
             }
             return true;
@@ -530,7 +530,7 @@
         (function() {
             var sub = document.getElementById('headerBrandSub');
             if (sub) {
-                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.3 • Veo 3.1' : 'Android & iOS v2.8.3 • Veo 3.1';
+                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.5 • Veo 3.1' : 'Android & iOS v2.8.5 • Veo 3.1';
             }
             // Hiển thị nút Cài App iOS hoặc Tải APK nếu khách đang mở qua trình duyệt Web khi quét mã QR (Ẩn đi nếu đã cài ra Màn hình chính iOS hoặc đã ở trong App APK)
             if (window.location.protocol.startsWith('http') && !isStandaloneInstalledApp()) {
@@ -541,7 +541,7 @@
                     if (isIOSDevice() && txt) {
                         btn.innerHTML = '<i class="fab fa-apple"></i> Cài App iPhone';
                     } else if (txt) {
-                        txt.textContent = 'Tải APK v2.8.2';
+                        txt.textContent = 'Tải APK v2.8.5';
                     }
                 }
             }
@@ -596,6 +596,37 @@
                         <i class="fas fa-music" style="color:#FBBF24;"></i>
                         <div class="m-name" style="color:#FDE68A;">4. 🎵 MV Ca Nhạc</div>
                         <div class="m-desc">1 Ảnh + 1 Bài Hát &rarr; Tự đổi 3-4 trang phục &amp; hát</div>
+                    </div>
+                    <div class="mode-btn" id="modeBtn_cinema_remake" onclick="selectJinMode('cinema_remake')" style="grid-column:1 / -1;background:linear-gradient(135deg,rgba(236,72,153,0.16),rgba(139,92,246,0.16));border-color:rgba(244,114,182,0.45);">
+                        <i class="fas fa-film" style="color:#F472B6;"></i>
+                        <div class="m-name" style="color:#FBCFE8;">5. 🎬 Remake Đa Cảnh Điện Ảnh (Cinema 2 Tầng)</div>
+                        <div class="m-desc" style="color:#E2E8F0;">Tự tách cảnh theo nhịp gốc • Thay 1–2 NV (Nam/Nữ) • Xóa chữ/logo &amp; Giữ 100% âm thanh gốc</div>
+                    </div>
+                </div>
+
+                <!-- BẢNG TÙY CHỌN REMAKE ĐA CẢNH ĐIỆN ẢNH (CHẾ ĐỘ 5) -->
+                <div id="mobCinemaRemakePanel" style="display:none;margin-top:10px;padding:11px;border-radius:12px;background:linear-gradient(145deg,rgba(236,72,153,0.16),rgba(15,23,42,0.95));border:1.5px solid rgba(244,114,182,0.55);">
+                    <div style="font-size:0.76rem;font-weight:900;color:#F472B6;margin-bottom:8px;">
+                        <i class="fas fa-clapperboard"></i> CẤU HÌNH REMAKE ĐA CẢNH ĐIỆN ẢNH:
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px;">
+                        <label style="display:flex;align-items:center;gap:8px;font-size:0.74rem;color:#F8FAFC;font-weight:700;cursor:pointer;">
+                            <input type="checkbox" id="mobCinemaRemoveWm" checked style="width:16px;height:16px;accent-color:#EC4899;" />
+                            <span>🧹 Tự động xóa chữ phụ đề, logo &amp; watermark video gốc</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:0.74rem;color:#F8FAFC;font-weight:700;cursor:pointer;">
+                            <input type="checkbox" id="mobCinemaKeepAudio" checked style="width:16px;height:16px;accent-color:#10B981;" />
+                            <span>🔊 Giữ nguyên bản 100% âm thanh &amp; nhạc gốc</span>
+                        </label>
+                    </div>
+                    <label style="font-size:0.69rem;color:#FBCFE8;font-weight:800;display:block;margin-bottom:4px;">Động cơ ghép mặt Tầng 1:</label>
+                    <select id="mobCinemaImgEngine" class="m-select" style="width:100%;font-size:0.74rem;font-weight:800;color:#FCE7F3;border-color:rgba(244,114,182,0.5);">
+                        <option value="chrome_flow" selected>🍌 Nano Banana 2.1 (0đ Miễn Phí — Chuẩn PC)</option>
+                        <option value="auto">⚡ Tự động thông minh (Nano Banana &rarr; Gemini API)</option>
+                        <option value="gemini_api">💎 Gemini Image API (Cần API Key trên PC)</option>
+                    </select>
+                    <div style="font-size:0.67rem;color:#CBD5E1;margin-top:6px;line-height:1.4;">
+                        ✨ Nạp <b>Ảnh 1 (Nhân vật Nam / Chính)</b> và/hoặc <b>Ảnh 2 (Nhân vật Nữ - Tùy chọn)</b> ở mục 3. Máy chủ sẽ tự tách từng cảnh, ghép gương mặt mới vào từng khung hình đầu rồi tạo chuyển động mượt khớp 0.01s âm thanh gốc!
                     </div>
                 </div>
 
@@ -665,14 +696,14 @@
                             <img id="mobKocPreviewImg" src="" style="display:none;" />
                             <div id="mobKocPlaceholder" class="img-preview-placeholder">
                                 <i class="fas fa-camera-retro"></i>
-                                <div style="font-size:0.76rem;font-weight:800;color:#E2E8F0;">1. Ảnh KOC Mẫu</div>
-                                <div style="font-size:0.65rem;color:#94A3B8;">Chạm chọn ảnh từ máy</div>
+                                <div id="mobKocSlotTitle" style="font-size:0.76rem;font-weight:800;color:#E2E8F0;">1. Ảnh KOC Mẫu</div>
+                                <div id="mobKocSlotHint" style="font-size:0.65rem;color:#94A3B8;">Chạm chọn ảnh từ máy</div>
                             </div>
-                            <div id="mobKocBadge" class="img-badge-overlay" style="display:none;">✅ Đã nạp Ảnh KOC</div>
+                            <div id="mobKocBadge" class="img-badge-overlay" style="display:none;">✅ Đã nạp Ảnh 1</div>
                         </div>
                         <div style="display:grid;grid-template-columns:1fr auto;gap:5px;margin-top:5px;">
                             <button type="button" onclick="document.getElementById('mobKocFileInput').click()" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#38BDF8;border-radius:8px;padding:6px;font-size:0.7rem;font-weight:800;cursor:pointer;">
-                                <i class="fas fa-upload"></i> Tải Ảnh KOC
+                                <i class="fas fa-upload"></i> <span id="mobKocUploadBtnLabel">Tải Ảnh KOC</span>
                             </button>
                             <button type="button" onclick="clearMobileRefImg('koc')" style="background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);color:#FCA5A5;border-radius:8px;padding:6px 9px;font-size:0.7rem;font-weight:800;cursor:pointer;">
                                 <i class="fas fa-trash"></i> Xóa
@@ -685,14 +716,14 @@
                             <img id="mobProdPreviewImg" src="" style="display:none;" />
                             <div id="mobProdPlaceholder" class="img-preview-placeholder">
                                 <i class="fas fa-bag-shopping" style="color:#F472B6;"></i>
-                                <div style="font-size:0.76rem;font-weight:800;color:#E2E8F0;">2. Ảnh Sản Phẩm</div>
-                                <div style="font-size:0.65rem;color:#94A3B8;">Trang phục / Đồ vật mới</div>
+                                <div id="mobProdSlotTitle" style="font-size:0.76rem;font-weight:800;color:#E2E8F0;">2. Ảnh Sản Phẩm</div>
+                                <div id="mobProdSlotHint" style="font-size:0.65rem;color:#94A3B8;">Trang phục / Đồ vật mới</div>
                             </div>
-                            <div id="mobProdBadge" class="img-badge-overlay" style="display:none;">✅ Đã nạp Sản Phẩm</div>
+                            <div id="mobProdBadge" class="img-badge-overlay" style="display:none;">✅ Đã nạp Ảnh 2</div>
                         </div>
                         <div style="display:grid;grid-template-columns:1fr auto;gap:5px;margin-top:5px;">
                             <button type="button" onclick="document.getElementById('mobProdFileInput').click()" style="background:rgba(236,72,153,0.16);border:1px solid rgba(236,72,153,0.45);color:#F472B6;border-radius:8px;padding:6px;font-size:0.7rem;font-weight:800;cursor:pointer;">
-                                <i class="fas fa-upload"></i> Tải Ảnh SP
+                                <i class="fas fa-upload"></i> <span id="mobProdUploadBtnLabel">Tải Ảnh SP</span>
                             </button>
                             <button type="button" onclick="clearMobileRefImg('product')" style="background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.45);color:#FCA5A5;border-radius:8px;padding:6px 9px;font-size:0.7rem;font-weight:800;cursor:pointer;">
                                 <i class="fas fa-trash"></i> Xóa
@@ -702,7 +733,7 @@
                 </div>
 
                 <!-- CHỌN CHẾ ĐỘ PHỐI CẢNH (THEO VIDEO GỐC vs THEO ẢNH THAM CHIẾU / BỐI CẢNH MỚI) -->
-                <div style="margin-top:12px;padding:10px;border-radius:12px;background:rgba(6,9,19,0.72);border:1px solid rgba(56,189,248,0.32);">
+                <div id="mobPerspectiveBox" style="margin-top:12px;padding:10px;border-radius:12px;background:rgba(6,9,19,0.72);border:1px solid rgba(56,189,248,0.32);">
                     <div style="font-size:0.74rem;font-weight:900;color:#38BDF8;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;">
                         <span><i class="fas fa-panorama"></i> TÙY CHỌN PHỐI CẢNH &amp; BỐI CẢNH NỀN:</span>
                     </div>
@@ -758,7 +789,7 @@
                             <option value="16:9">🖥️ 16:9 Ngang (YouTube)</option>
                         </select>
                     </div>
-                    <div>
+                    <div id="mobSegDurationWrap">
                         <label style="font-size:0.7rem;color:#94A3B8;font-weight:700;display:block;margin-bottom:4px;">Độ dài mỗi đoạn</label>
                         <select id="mobSegmentDuration" class="m-input" style="width:100%;padding:9px 10px;font-size:0.78rem;">
                             <option value="10" selected>⚡ 10 giây / đoạn (Vids)</option>
@@ -1285,17 +1316,49 @@
 
         function selectJinMode(mode) {
             mobileState.jinMode = mode;
-            ['character', 'koc_product', 'product', 'music_mv'].forEach(m => {
+            ['character', 'koc_product', 'product', 'music_mv', 'cinema_remake'].forEach(m => {
                 const btn = document.getElementById('modeBtn_' + m);
                 if (btn) btn.classList.toggle('active', m === mode);
             });
             const mvPanel = document.getElementById('mobMvThemePanel');
             if (mvPanel) mvPanel.style.display = (mode === 'music_mv') ? 'block' : 'none';
+            const crPanel = document.getElementById('mobCinemaRemakePanel');
+            if (crPanel) crPanel.style.display = (mode === 'cinema_remake') ? 'block' : 'none';
+            const perspBox = document.getElementById('mobPerspectiveBox');
+            if (perspBox) perspBox.style.display = (mode === 'cinema_remake') ? 'none' : 'block';
+            const segDurWrap = document.getElementById('mobSegDurationWrap');
+            if (segDurWrap) segDurWrap.style.display = (mode === 'cinema_remake') ? 'none' : 'block';
+
+            const kocTitle = document.getElementById('mobKocSlotTitle');
+            const kocHint = document.getElementById('mobKocSlotHint');
+            const kocBtnLbl = document.getElementById('mobKocUploadBtnLabel');
+            const prodTitle = document.getElementById('mobProdSlotTitle');
+            const prodHint = document.getElementById('mobProdSlotHint');
+            const prodBtnLbl = document.getElementById('mobProdUploadBtnLabel');
+            if (mode === 'cinema_remake') {
+                if (kocTitle) kocTitle.textContent = '1. Ảnh Nhân Vật Nam / Chính';
+                if (kocHint) kocHint.textContent = 'Thay mặt nhân vật Nam (Hoặc NV chính)';
+                if (kocBtnLbl) kocBtnLbl.textContent = 'Tải Ảnh Nam/Chính';
+                if (prodTitle) prodTitle.textContent = '2. Ảnh Nhân Vật Nữ (Tùy chọn)';
+                if (prodHint) prodHint.textContent = 'Để trống nếu chỉ thay 1 nhân vật';
+                if (prodBtnLbl) prodBtnLbl.textContent = 'Tải Ảnh Nữ';
+            } else {
+                if (kocTitle) kocTitle.textContent = '1. Ảnh KOC Mẫu';
+                if (kocHint) kocHint.textContent = 'Chạm chọn ảnh từ máy';
+                if (kocBtnLbl) kocBtnLbl.textContent = 'Tải Ảnh KOC';
+                if (prodTitle) prodTitle.textContent = '2. Ảnh Sản Phẩm';
+                if (prodHint) prodHint.textContent = 'Trang phục / Đồ vật mới';
+                if (prodBtnLbl) prodBtnLbl.textContent = 'Tải Ảnh SP';
+            }
+
             const step2Title = document.getElementById('mobStep2CardTitle');
             const btnUp = document.getElementById('btnUploadMobMedia');
             if (mode === 'music_mv') {
                 if (step2Title) step2Title.innerHTML = '<i class="fas fa-music"></i> 2. CHỌN BÀI HÁT (.MP3 / .MP4 / LINK NHẠC)';
                 if (btnUp) btnUp.innerHTML = '<i class="fas fa-music"></i> Tải Bài Hát (.MP3 / .MP4) Lên';
+            } else if (mode === 'cinema_remake') {
+                if (step2Title) step2Title.innerHTML = '<i class="fas fa-film"></i> 2. VIDEO GỐC CẦN REMAKE ĐA CẢNH';
+                if (btnUp) btnUp.innerHTML = '<i class="fas fa-cloud-arrow-up"></i> Tải Video .MP4 Từ Điện Thoại';
             } else {
                 if (step2Title) step2Title.innerHTML = '<i class="fas fa-video"></i> 2. VIDEO CHUYỂN ĐỘNG MẪU';
                 if (btnUp) btnUp.innerHTML = '<i class="fas fa-cloud-arrow-up"></i> Tải Video .MP4 / Nhạc .MP3';
@@ -1838,6 +1901,10 @@
                 showMobileToast('⚠️ Chế độ KOC + Sản Phẩm cần chọn đủ cả 2 ảnh ở mục 3!');
                 return;
             }
+            if (mobileState.jinMode === 'cinema_remake' && !mobileState.kocImagePath && !mobileState.productImagePath) {
+                showMobileToast('⚠️ Chế độ Remake Đa Cảnh cần chọn ít nhất 1 Ảnh Nhân Vật (Nam hoặc Nữ) ở mục 3!');
+                return;
+            }
 
             const runBtn = document.getElementById('mobRunBtn');
             const stopBtn = document.getElementById('mobStopBtn');
@@ -1854,6 +1921,9 @@
                         deviceId: mobileState.deviceId,
                         jinMode: mobileState.jinMode,
                         mvTheme: document.getElementById('mobMvThemeSelect')?.value || 'fantasy_ao_dai',
+                        removeWatermark: document.getElementById('mobCinemaRemoveWm')?.checked !== false,
+                        keepOriginalAudio: document.getElementById('mobCinemaKeepAudio')?.checked !== false,
+                        imageEngine: document.getElementById('mobCinemaImgEngine')?.value || 'chrome_flow',
                         perspective: mobileState.perspective || 'source',
                         scenePreset: document.getElementById('mobScenePresetSelect')?.value || 'reference_image',
                         sceneDescription: (document.getElementById('mobSceneDescInput')?.value || '').trim(),
@@ -1988,7 +2058,7 @@
                 if (!window._mobSelectedRetrySegs) window._mobSelectedRetrySegs = new Set();
                 const selCount = window._mobSelectedRetrySegs.size;
                 // Không ghi đè lại DOM của danh sách phân đoạn nếu đang có video phân đoạn đang được khách bấm Play hoặc trạng thái các đoạn không thay đổi
-                const segStateKey = job.jobId + '|' + job.segments.map(s => `${s.scene_id}:${s.status}:${s.aiVideoUrl || ''}`).join(',') + '|' + Array.from(window._mobSelectedRetrySegs).sort().join(',');
+                const segStateKey = job.jobId + '|' + job.segments.map(s => `${s.scene_id}:${s.status}:${s.keyframeStatus || ''}:${s.editedThumbUrl || ''}:${s.aiVideoUrl || ''}`).join(',') + '|' + Array.from(window._mobSelectedRetrySegs).sort().join(',');
                 const anySegVideoPlaying = Array.from(segList.querySelectorAll('video')).some(v => v && !v.paused && !v.ended);
                 if (!anySegVideoPlaying && segList.getAttribute('data-seg-state-key') !== segStateKey) {
                     segList.setAttribute('data-seg-state-key', segStateKey);
@@ -2039,11 +2109,19 @@
                                 </div>
                                 <div class="seg-videos">
                                     <div>
-                                        <video id="mobSrcVid_${seg.scene_id}" src="${resolveServerUrl(seg.sourceClipUrl)}" controls preload="metadata" muted playsinline></video>
-                                        <div style="font-size:0.66rem;color:#38BDF8;text-align:center;margin-top:4px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;">
-                                            <span>Video gốc #${seg.scene_id}</span>
-                                            <button type="button" onclick="const v=document.getElementById('mobSrcVid_${seg.scene_id}');if(v){if(v.paused)v.play();else v.pause();}" style="background:rgba(56,189,248,0.2);border:1px solid #38BDF8;color:#38BDF8;border-radius:5px;padding:2px 6px;font-size:0.64rem;font-weight:800;cursor:pointer;">▶ Phát</button>
-                                        </div>
+                                        ${seg.sourceClipUrl
+                                            ? `<video id="mobSrcVid_${seg.scene_id}" src="${resolveServerUrl(seg.sourceClipUrl)}" controls preload="metadata" muted playsinline></video>
+                                               <div style="font-size:0.66rem;color:#38BDF8;text-align:center;margin-top:4px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;">
+                                                   <span>Video gốc #${seg.scene_id}</span>
+                                                   <button type="button" onclick="const v=document.getElementById('mobSrcVid_${seg.scene_id}');if(v){if(v.paused)v.play();else v.pause();}" style="background:rgba(56,189,248,0.2);border:1px solid #38BDF8;color:#38BDF8;border-radius:5px;padding:2px 6px;font-size:0.64rem;font-weight:800;cursor:pointer;">▶ Phát</button>
+                                               </div>`
+                                            : ((seg.editedThumbUrl || seg.origThumbUrl)
+                                                ? `<img src="${resolveServerUrl(seg.editedThumbUrl || seg.origThumbUrl)}" style="width:100%;height:180px;object-fit:cover;border-radius:8px;border:1px solid ${seg.editedThumbUrl ? '#EC4899' : '#38BDF8'};background:#03050a;" />
+                                                   <div style="font-size:0.66rem;color:${seg.editedThumbUrl ? '#F472B6' : '#38BDF8'};text-align:center;margin-top:4px;font-weight:700;">
+                                                       ${seg.editedThumbUrl ? `✨ Keyframe đã ghép mặt #${seg.scene_id}` : `🎞️ Khung gốc Cảnh #${seg.scene_id}`}
+                                                   </div>`
+                                                : `<div style="height:180px;border-radius:8px;background:#03050a;border:1px dashed rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#64748B;">Đang tách khung hình...</div>`)
+                                        }
                                     </div>
                                     <div>
                                         ${isDone
@@ -2054,7 +2132,7 @@
                                                    <span onclick="retryMobileSeg('${job.jobId}', ${seg.scene_id})" style="color:#F472B6;text-decoration:underline;cursor:pointer;">(🔄 Tạo lại)</span>
                                                </div>`
                                             : `<div style="height:180px;border-radius:8px;background:#03050a;border:1px dashed rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:#64748B;text-align:center;padding:8px;">
-                                                ${isGen ? '⚡ Veo 3.1 đang dựng đoạn này...' : 'Đang chờ tạo AI'}
+                                                ${isGen ? (seg.keyframeStatus === 'generating' ? '🎨 Đang ghép mặt Tầng 1...' : '⚡ Veo 3.1 đang dựng cảnh này...') : 'Đang chờ tạo AI'}
                                                </div>`
                                         }
                                     </div>
@@ -2747,7 +2825,8 @@
                     character: '👤 Thay KOC',
                     koc_product: '👗 KOC + Sản Phẩm',
                     product: '📦 Làm Mới SP',
-                    music_mv: '🎵 MV Ca Nhạc'
+                    music_mv: '🎵 MV Ca Nhạc',
+                    cinema_remake: '🎬 Remake Đa Cảnh'
                 };
 
                 box.innerHTML = jobs.map((j, idx) => {
