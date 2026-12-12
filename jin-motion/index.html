@@ -619,11 +619,11 @@
                             <span>🔊 Giữ nguyên bản 100% âm thanh &amp; nhạc gốc</span>
                         </label>
                     </div>
-                    <label style="font-size:0.69rem;color:#FBCFE8;font-weight:800;display:block;margin-bottom:4px;">Động cơ ghép mặt Tầng 1:</label>
+                    <label style="font-size:0.69rem;color:#FBCFE8;font-weight:800;display:block;margin-bottom:4px;">Chế độ ghép nhân vật:</label>
                     <select id="mobCinemaImgEngine" class="m-select" style="width:100%;font-size:0.74rem;font-weight:800;color:#FCE7F3;border-color:rgba(244,114,182,0.5);">
-                        <option value="chrome_flow" selected>🍌 Nano Banana 2.1 (0đ Miễn Phí — Chuẩn PC)</option>
-                        <option value="auto">⚡ Tự động thông minh (Nano Banana &rarr; Gemini API)</option>
-                        <option value="gemini_api">💎 Gemini Image API (Cần API Key trên PC)</option>
+                        <option value="vids_direct" selected>⚡ Chạy thẳng Google Vids (Không qua Flow • Hết vi phạm chính sách)</option>
+                        <option value="chrome_flow">🍌 Nano Banana 2.1 (Flow Tầng 1 &rarr; Vids Tầng 2)</option>
+                        <option value="auto">✨ Tự động (Gemini API &rarr; Flow &rarr; Vids)</option>
                     </select>
                     <div style="font-size:0.67rem;color:#CBD5E1;margin-top:6px;line-height:1.4;">
                         ✨ Nạp <b>Ảnh 1 (Nhân vật Nam / Chính)</b> và/hoặc <b>Ảnh 2 (Nhân vật Nữ - Tùy chọn)</b> ở mục 3. Máy chủ sẽ tự tách từng cảnh, ghép gương mặt mới vào từng khung hình đầu rồi tạo chuyển động mượt khớp 0.01s âm thanh gốc!
@@ -1923,7 +1923,7 @@
                         mvTheme: document.getElementById('mobMvThemeSelect')?.value || 'fantasy_ao_dai',
                         removeWatermark: document.getElementById('mobCinemaRemoveWm')?.checked !== false,
                         keepOriginalAudio: document.getElementById('mobCinemaKeepAudio')?.checked !== false,
-                        imageEngine: document.getElementById('mobCinemaImgEngine')?.value || 'chrome_flow',
+                        imageEngine: document.getElementById('mobCinemaImgEngine')?.value || 'vids_direct',
                         perspective: mobileState.perspective || 'source',
                         scenePreset: document.getElementById('mobScenePresetSelect')?.value || 'reference_image',
                         sceneDescription: (document.getElementById('mobSceneDescInput')?.value || '').trim(),
