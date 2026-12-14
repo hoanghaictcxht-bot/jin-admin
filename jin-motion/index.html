@@ -2058,7 +2058,7 @@
                 if (!window._mobSelectedRetrySegs) window._mobSelectedRetrySegs = new Set();
                 const selCount = window._mobSelectedRetrySegs.size;
                 // Không ghi đè lại DOM của danh sách phân đoạn nếu đang có video phân đoạn đang được khách bấm Play hoặc trạng thái các đoạn không thay đổi
-                const segStateKey = job.jobId + '|' + job.segments.map(s => `${s.scene_id}:${s.status}:${s.keyframeStatus || ''}:${s.editedThumbUrl || ''}:${s.aiVideoUrl || ''}`).join(',') + '|' + Array.from(window._mobSelectedRetrySegs).sort().join(',');
+                const segStateKey = job.jobId + '|' + job.status + '|' + job.segments.map(s => `${s.scene_id}:${s.status}:${s.keyframeStatus || ''}:${s.editedThumbUrl || ''}:${s.aiVideoUrl || ''}:${s.error_message || ''}`).join(',') + '|' + Array.from(window._mobSelectedRetrySegs).sort().join(',');
                 const anySegVideoPlaying = Array.from(segList.querySelectorAll('video')).some(v => v && !v.paused && !v.ended);
                 if (!anySegVideoPlaying && segList.getAttribute('data-seg-state-key') !== segStateKey) {
                     segList.setAttribute('data-seg-state-key', segStateKey);
@@ -2081,10 +2081,12 @@
                         </div>
                     `;
                     segList.innerHTML = batchToolbarHtml + job.segments.map((seg) => {
+                        const isJobTerminal = ['completed', 'error', 'stopped'].includes(job.status);
                         const isDone = seg.status === 'done' && seg.aiVideoUrl;
-                        const isErr = ['error', 'content_error', 'failed'].includes(seg.status);
-                        const isGen = ['generating', 'running'].includes(seg.status);
+                        const isErr = ['error', 'content_error', 'failed', 'stopped'].includes(seg.status) || (isJobTerminal && !isDone);
+                        const isGen = !isJobTerminal && ['generating', 'running'].includes(seg.status);
                         const isChecked = window._mobSelectedRetrySegs.has(Number(seg.scene_id));
+                        const errNote = seg.error_message ? `<div style="font-size:0.65rem;color:#FCA5A5;margin-top:4px;line-height:1.3;">⚠️ ${seg.error_message}</div>` : '';
                         const statusBadge = isDone
                             ? `<div style="display:flex;align-items:center;gap:6px;">
                                    <span style="color:#34D399;font-size:0.71rem;font-weight:800;">✅ Đã xong</span>
@@ -2099,7 +2101,7 @@
                                            <button type="button" onclick="retryMobileSeg('${job.jobId}', ${seg.scene_id})" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);color:#CBD5E1;border-radius:6px;padding:2px 7px;font-size:0.66rem;font-weight:800;cursor:pointer;">🔄 Tạo lại</button>
                                        </div>`));
                         return `
-                            <div class="seg-card" style="border-color:${isDone ? 'rgba(16,185,129,0.5)' : (isGen ? '#EC4899' : 'rgba(255,255,255,0.12)')}">
+                            <div class="seg-card" style="border-color:${isDone ? 'rgba(16,185,129,0.5)' : (isErr ? 'rgba(248,113,113,0.6)' : (isGen ? '#EC4899' : 'rgba(255,255,255,0.12)'))}">
                                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                                     <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:800;color:#F472B6;cursor:pointer;">
                                         <input type="checkbox" class="mob-retry-seg-cb" data-scene-id="${seg.scene_id}" ${isChecked ? 'checked' : ''} onchange="onToggleMobileSegCheckbox(${seg.scene_id}, this.checked)" style="width:16px;height:16px;accent-color:#EC4899;cursor:pointer;" />
@@ -2107,6 +2109,7 @@
                                     </label>
                                     ${statusBadge}
                                 </div>
+                                ${isErr ? errNote : ''}
                                 <div class="seg-videos">
                                     <div>
                                         ${seg.sourceClipUrl
@@ -2131,8 +2134,8 @@
                                                    <span onclick="downloadMobileVideoSmart('${resolveServerUrl(seg.aiVideoUrl)}', '${job.product}_doan_${seg.scene_id}.mp4')" style="color:#38BDF8;text-decoration:underline;cursor:pointer;">(📥 Tải .MP4)</span>
                                                    <span onclick="retryMobileSeg('${job.jobId}', ${seg.scene_id})" style="color:#F472B6;text-decoration:underline;cursor:pointer;">(🔄 Tạo lại)</span>
                                                </div>`
-                                            : `<div style="height:180px;border-radius:8px;background:#03050a;border:1px dashed rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:#64748B;text-align:center;padding:8px;">
-                                                ${isGen ? (seg.keyframeStatus === 'generating' ? '🎨 Đang ghép mặt Tầng 1...' : '⚡ Veo 3.1 đang dựng cảnh này...') : 'Đang chờ tạo AI'}
+                                            : `<div style="height:180px;border-radius:8px;background:#03050a;border:1px dashed ${isErr ? 'rgba(248,113,113,0.45)' : 'rgba(255,255,255,0.15)'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:0.72rem;color:${isErr ? '#FCA5A5' : '#64748B'};text-align:center;padding:8px;">
+                                                ${isGen ? (seg.keyframeStatus === 'generating' ? '🎨 Đang ghép mặt Tầng 1...' : '⚡ Veo 3.1 đang dựng cảnh này...') : (isErr ? `<span>❌ Cảnh lỗi / bị gián đoạn</span><button type="button" onclick="retryMobileSeg('${job.jobId}', ${seg.scene_id})" style="background:#EF4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:0.7rem;font-weight:800;cursor:pointer;">🔄 Tạo lại ngay</button>` : 'Đang chờ tạo AI')}
                                                </div>`
                                         }
                                     </div>
