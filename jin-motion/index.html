@@ -390,7 +390,7 @@
             <img src="https://hoanghaictcxht-bot.github.io/jin-admin/icon.png" onerror="this.src='icon.png'" alt="JIN MOTION" class="brand-logo" />
             <div>
                 <div class="brand-title">JIN MOTION PRO</div>
-                <div id="headerBrandSub" class="brand-sub">iOS &amp; Android v2.8.6 • Veo 3.1</div>
+                <div id="headerBrandSub" class="brand-sub">iOS &amp; Android v2.8.7 • Veo 3.1</div>
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -530,7 +530,7 @@
         (function() {
             var sub = document.getElementById('headerBrandSub');
             if (sub) {
-                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.6 • Veo 3.1' : 'Android & iOS v2.8.6 • Veo 3.1';
+                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.7 • Veo 3.1' : 'Android & iOS v2.8.7 • Veo 3.1';
             }
             // Hiển thị nút Cài App iOS hoặc Tải APK nếu khách đang mở qua trình duyệt Web khi quét mã QR (Ẩn đi nếu đã cài ra Màn hình chính iOS hoặc đã ở trong App APK)
             if (window.location.protocol.startsWith('http') && !isStandaloneInstalledApp()) {
@@ -541,7 +541,7 @@
                     if (isIOSDevice() && txt) {
                         btn.innerHTML = '<i class="fab fa-apple"></i> Cài App iPhone';
                     } else if (txt) {
-                        txt.textContent = 'Tải APK v2.8.6';
+                        txt.textContent = 'Tải APK v2.8.7';
                     }
                 }
             }
@@ -970,7 +970,7 @@
                             <span id="connModeBadge_pc" style="background:#10B981;color:#04130e;font-size:0.66rem;font-weight:900;padding:3px 8px;border-radius:99px;white-space:nowrap;">✅ Đang chọn</span>
                         </div>
                         <div style="font-size:0.72rem;color:#CBD5E1;margin-top:8px;line-height:1.4;">
-                            Dành cho khách hàng đã cài phần mềm <b>JIN AI Studio</b> trên máy tính ở nhà. Điện thoại sẽ điều khiển máy tính của bạn tự tạo video qua WiFi hoặc 4G.
+                            Dành cho khách hàng đã cài phần mềm <b>JIN AI Studio</b> trên máy tính ở nhà. Điện thoại sẽ điều khiển máy tính của bạn tự tạo video qua WiFi hoặc 5G.
                         </div>
                     </div>
 
@@ -1032,14 +1032,14 @@
                 <!-- Địa chỉ máy chủ nâng cao (Tự động điền) -->
                 <div style="margin-top:10px;">
                     <label style="font-size:0.68rem;font-weight:700;color:#64748B;display:block;margin-bottom:4px;">
-                        Địa chỉ đường truyền Máy chủ (Tự động nhận diện WiFi / 4G):
+                        Địa chỉ đường truyền Máy chủ (Tự động nhận diện WiFi / 5G):
                     </label>
                     <div style="display:flex;gap:6px;margin-bottom:6px;">
                         <button type="button" onclick="switchServerNetworkType('lan')" style="flex:1;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#38BDF8;border-radius:8px;padding:6px;font-size:0.7rem;font-weight:800;cursor:pointer;">
                             📶 Dùng WiFi Nhà (Nhanh nhất)
                         </button>
                         <button type="button" onclick="switchServerNetworkType('tunnel')" style="flex:1;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);color:#34D399;border-radius:8px;padding:6px;font-size:0.7rem;font-weight:800;cursor:pointer;">
-                            🌐 Dùng Mạng 4G Từ Xa
+                            🌐 Dùng Mạng 5G Từ Xa
                         </button>
                     </div>
                     <input type="text" id="mobServerUrlInput" class="m-input" style="width:100%;font-size:0.74rem;padding:8px 10px;color:#94A3B8;" placeholder="Địa chỉ máy chủ..." />
@@ -1257,7 +1257,7 @@
             const srvInput = document.getElementById('mobServerUrlInput');
             if (srvInput && srvInput.value.trim()) {
                 const candidateSrv = srvInput.value.trim().replace(/\/+$/, '');
-                // Nếu địa chỉ trong ô nhập là đường truyền .trycloudflare.com cũ đã hết hạn, tự động dò link 4G mới nhất thay vì dùng lại link chết
+                // Nếu địa chỉ trong ô nhập là đường truyền .trycloudflare.com cũ đã hết hạn, tự động dò link 5G mới nhất thay vì dùng lại link chết
                 if (!candidateSrv.includes('.trycloudflare.com') || await probeServerReachable(candidateSrv, 2200)) {
                     mobileState.serverBaseUrl = candidateSrv;
                     localStorage.setItem('jin_motion_server_url', mobileState.serverBaseUrl);
@@ -1341,14 +1341,14 @@
                 mobileState.serverBaseUrl = mobileState.discoveredLanUrl || DEFAULT_FALLBACK_LAN;
                 showMobileToast('📶 Đã chuyển sang đường truyền WiFi Nhà: ' + mobileState.serverBaseUrl);
             } else {
-                showMobileToast('🌐 Đang đồng bộ đường truyền 4G/Internet mới nhất...');
+                showMobileToast('🌐 Đang đồng bộ đường truyền 5G/Internet mới nhất...');
                 const cloudData = await fetchLatestCloudDiscoveryData();
                 if (cloudData && cloudData.tunnelUrl) {
                     mobileState.discoveredTunnelUrl = cloudData.tunnelUrl;
                     if (cloudData.lanUrl) mobileState.discoveredLanUrl = cloudData.lanUrl;
                 }
                 mobileState.serverBaseUrl = mobileState.discoveredTunnelUrl || DEFAULT_FALLBACK_TUNNEL;
-                showMobileToast('🌐 Đã chuyển sang đường truyền 4G Từ Xa: ' + mobileState.serverBaseUrl);
+                showMobileToast('🌐 Đã chuyển sang đường truyền 5G Từ Xa: ' + mobileState.serverBaseUrl);
             }
             document.getElementById('mobServerUrlInput').value = mobileState.serverBaseUrl;
             localStorage.setItem('jin_motion_server_url', mobileState.serverBaseUrl);
@@ -1679,7 +1679,7 @@
             } else if (!isHttpsPage && await probeServerReachable(candidateLan, 1800)) {
                 chosenUrl = candidateLan;
             } else {
-                // Nếu máy chủ PC vừa khởi động lại và đang đẩy link 4G mới lên GitHub, tự động thử lại tối đa 3 lần (mỗi lần cách nhau 2.2 giây)
+                // Nếu máy chủ PC vừa khởi động lại và đang đẩy link 5G mới lên GitHub, tự động thử lại tối đa 3 lần (mỗi lần cách nhau 2.2 giây)
                 for (let retryIdx = 0; retryIdx < 3; retryIdx++) {
                     await new Promise(r => setTimeout(r, 2200));
                     const freshCloud = await fetchLatestCloudDiscoveryData();
@@ -1770,7 +1770,7 @@
                     return false;
                 }
 
-                // Nếu khách nhập Mã Máy PC riêng của khách (VD: JIN-5448-0ECD-94C1) và máy PC của khách đã có đường truyền 4G riêng (redirectServerUrl),
+                // Nếu khách nhập Mã Máy PC riêng của khách (VD: JIN-5448-0ECD-94C1) và máy PC của khách đã có đường truyền 5G riêng (redirectServerUrl),
                 // tự động chuyển hướng kết nối sang chính PC của khách đó!
                 if (res.redirectServerUrl && res.redirectServerUrl !== mobileState.serverBaseUrl) {
                     const cleanRedirect = String(res.redirectServerUrl).trim().replace(/\/+$/, '');
@@ -1788,11 +1788,11 @@
                 if (res.mode === '1A') {
                     mobileState.connMode = 'pc';
                     updateConnectionModeCardsUI();
-                    pillText.textContent = isLan ? '💻 PC (WiFi)' : '💻 PC (4G)';
-                    if (qSubPc) qSubPc.innerHTML = `<span style="color:#34D399;">● Đang kết nối (${isLan ? 'WiFi' : '4G'})</span>`;
+                    pillText.textContent = isLan ? '💻 PC (WiFi)' : '💻 PC (5G)';
+                    if (qSubPc) qSubPc.innerHTML = `<span style="color:#34D399;">● Đang kết nối (${isLan ? 'WiFi' : '5G'})</span>`;
                     if (qSubCloud) qSubCloud.textContent = 'Không cần PC • Chạm để đổi';
                     infoCard.innerHTML = `
-                        <div style="color:#34D399;font-weight:900;margin-bottom:4px;">✅ Đang dùng: Máy Tính Cá Nhân (${isLan ? 'WiFi Nhà' : '4G Từ Xa'})</div>
+                        <div style="color:#34D399;font-weight:900;margin-bottom:4px;">✅ Đang dùng: Máy Tính Cá Nhân (${isLan ? 'WiFi Nhà' : '5G Từ Xa'})</div>
                         <div style="color:#CBD5E1;font-size:0.76rem;">Mã Ghép Đôi PC: <b>${res.token}</b> • Số lượt tạo: <b>Không giới hạn</b></div>
                     `;
                 } else {
@@ -1814,7 +1814,7 @@
                 return true;
             } catch (e) {
                 if (!isRetry) {
-                    // Tự động dò lại đường truyền 4G/Cloud mới nhất nếu địa chỉ cũ đã đổi
+                    // Tự động dò lại đường truyền 5G/Cloud mới nhất nếu địa chỉ cũ đã đổi
                     return await autoDiscoverCloudEndpoint(silent, true);
                 }
                 pill.classList.add('disconnected');
@@ -2638,7 +2638,7 @@
                 if (actionsBox) actionsBox.style.display = 'none';
                 if (errBox && !window.isSecureContext) {
                     errBox.style.display = 'block';
-                    errBox.innerHTML = '💡 Mẹo: Bạn đang mở qua địa chỉ LAN HTTP (không bảo mật). Hãy dùng <b>Tải Về Ứng Dụng Tệp</b> hoặc mở App qua chế độ <b>4G / HTTPS</b> để hiện nút Lưu thẳng vào Album Ảnh!';
+                    errBox.innerHTML = '💡 Mẹo: Bạn đang mở qua địa chỉ LAN HTTP (không bảo mật). Hãy dùng <b>Tải Về Ứng Dụng Tệp</b> hoặc mở App qua chế độ <b>5G / HTTPS</b> để hiện nút Lưu thẳng vào Album Ảnh!';
                 }
             }
         }
@@ -3002,7 +3002,7 @@
                 try {
                     res = await fetchHistoryOnce();
                 } catch (firstErr) {
-                    // Nếu đường truyền cũ bị đổi/ngắt, tự động dò lại đường truyền mới (WiFi / 4G Cloud) và thử lại ngay
+                    // Nếu đường truyền cũ bị đổi/ngắt, tự động dò lại đường truyền mới (WiFi / 5G Cloud) và thử lại ngay
                     localStorage.removeItem('jin_motion_custom_server_saved');
                     await autoDiscoverCloudEndpoint(true);
                     res = await fetchHistoryOnce();
