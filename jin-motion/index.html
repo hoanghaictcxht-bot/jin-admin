@@ -1070,6 +1070,7 @@
 
     <script>
         const CLOUD_DISCOVERY_PAGES_URL = 'https://hoanghaictcxht-bot.github.io/jin-admin/jin_motion_endpoint.json';
+        const CLOUD_DISCOVERY_ADMIN_RAW_URL = 'https://raw.githubusercontent.com/hoanghaictcxht-bot/jin-admin/main/jin_motion_endpoint.json';
         const CLOUD_DISCOVERY_ADMIN_API_URL = 'https://api.github.com/repos/hoanghaictcxht-bot/jin-admin/contents/jin_motion_endpoint.json';
         const CLOUD_DISCOVERY_API_URL = 'https://api.github.com/repos/hoanghaictcxht-bot/jin-ai-studio-releases/contents/jin_motion_endpoint.json';
         const CLOUD_DISCOVERY_URL = 'https://raw.githubusercontent.com/hoanghaictcxht-bot/jin-ai-studio-releases/main/jin_motion_endpoint.json';
@@ -1306,10 +1307,12 @@
                 } catch (_) {}
             };
 
-            // Truy vấn đồng thời cả GitHub API (Zero-Cache 0 giây) và GitHub Pages CDN để luôn lấy được link mới nhất
+            // Truy vấn đồng thời GitHub API (Zero-Cache 0s), Raw GitHub (không giới hạn CGNAT 4G/5G) và GitHub Pages CDN
             await Promise.all([
                 fetchApiRepo(CLOUD_DISCOVERY_ADMIN_API_URL),
                 fetchApiRepo(CLOUD_DISCOVERY_API_URL),
+                fetchJsonDirect(CLOUD_DISCOVERY_ADMIN_RAW_URL),
+                fetchJsonDirect(CLOUD_DISCOVERY_URL),
                 fetchJsonDirect(CLOUD_DISCOVERY_PAGES_URL)
             ]);
 
