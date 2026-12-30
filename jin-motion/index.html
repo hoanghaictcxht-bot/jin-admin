@@ -1257,8 +1257,8 @@
             const srvInput = document.getElementById('mobServerUrlInput');
             if (srvInput && srvInput.value.trim()) {
                 const candidateSrv = srvInput.value.trim().replace(/\/+$/, '');
-                // Nếu địa chỉ trong ô nhập là đường truyền .trycloudflare.com cũ đã hết hạn, tự động dò link 5G mới nhất thay vì dùng lại link chết
-                if (!candidateSrv.includes('.trycloudflare.com') || await probeServerReachable(candidateSrv, 2200)) {
+                // Nếu địa chỉ trong ô nhập là đường truyền .trycloudflare.com / .lhr.life cũ đã hết hạn, tự động dò link 5G mới nhất thay vì dùng lại link chết
+                if ((!candidateSrv.includes('.trycloudflare.com') && !candidateSrv.includes('.lhr.life')) || await probeServerReachable(candidateSrv, 2200)) {
                     mobileState.serverBaseUrl = candidateSrv;
                     localStorage.setItem('jin_motion_server_url', mobileState.serverBaseUrl);
                 } else {
