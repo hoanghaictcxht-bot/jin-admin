@@ -1257,8 +1257,9 @@
             const srvInput = document.getElementById('mobServerUrlInput');
             if (srvInput && srvInput.value.trim()) {
                 const candidateSrv = srvInput.value.trim().replace(/\/+$/, '');
-                // Nếu địa chỉ trong ô nhập là đường truyền .trycloudflare.com / .lhr.life cũ đã hết hạn, tự động dò link 5G mới nhất thay vì dùng lại link chết
-                if ((!candidateSrv.includes('.trycloudflare.com') && !candidateSrv.includes('.lhr.life')) || await probeServerReachable(candidateSrv, 2200)) {
+                // Nếu địa chỉ trong ô nhập là đường truyền 5G tạm thời cũ đã hết hạn, tự động dò link 5G mới nhất thay vì dùng lại link chết
+                const isEphemeralTunnel = /\.(trycloudflare\.com|lhr\.life|tunnelmole\.net|pinggy\.net|pinggy-free\.link)/i.test(candidateSrv);
+                if (!isEphemeralTunnel || await probeServerReachable(candidateSrv, 8500)) {
                     mobileState.serverBaseUrl = candidateSrv;
                     localStorage.setItem('jin_motion_server_url', mobileState.serverBaseUrl);
                 } else {
@@ -1329,7 +1330,7 @@
             for (const c of candidates) {
                 if (!c.tunnelUrl || seenUrls.has(c.tunnelUrl)) continue;
                 seenUrls.add(c.tunnelUrl);
-                if (await probeServerReachable(c.tunnelUrl, 3200)) {
+                if (await probeServerReachable(c.tunnelUrl, 8500)) {
                     return c;
                 }
             }
@@ -1547,7 +1548,7 @@
             }
         }
 
-        async function probeServerReachable(baseUrl, timeoutMs = 2800) {
+        async function probeServerReachable(baseUrl, timeoutMs = 8500) {
             if (!baseUrl) return false;
             const clean = baseUrl.replace(/\/+$/, '');
             const ctrl = new AbortController();
@@ -1565,7 +1566,7 @@
         }
 
         async function ensureLiveServerConnection() {
-            if (mobileState.serverBaseUrl && await probeServerReachable(mobileState.serverBaseUrl, 2400)) {
+            if (mobileState.serverBaseUrl && await probeServerReachable(mobileState.serverBaseUrl, 8500)) {
                 return mobileState.serverBaseUrl;
             }
             const cloudData = await fetchLatestCloudDiscoveryData();
@@ -1573,7 +1574,7 @@
                 if (cloudData.tunnelUrl) mobileState.discoveredTunnelUrl = cloudData.tunnelUrl;
                 if (cloudData.lanUrl) mobileState.discoveredLanUrl = cloudData.lanUrl;
                 let nextUrl = '';
-                if (cloudData.tunnelUrl && await probeServerReachable(cloudData.tunnelUrl, 3500)) {
+                if (cloudData.tunnelUrl && await probeServerReachable(cloudData.tunnelUrl, 9500)) {
                     nextUrl = cloudData.tunnelUrl;
                 } else if (cloudData.lanUrl && await probeServerReachable(cloudData.lanUrl, 1500)) {
                     nextUrl = cloudData.lanUrl;
@@ -1599,7 +1600,7 @@
             const rawUrlToken = (urlParams.get('token') || urlParams.get('key') || urlParams.get('hwid') || '').trim().toUpperCase();
             const urlToken = REVOKED_TOKENS.includes(rawUrlToken) ? '' : rawUrlToken;
             const urlSrv = (urlParams.get('srv') || '').trim().replace(/\/+$/, '');
-            if (urlSrv && urlSrv.startsWith('https://') && await probeServerReachable(urlSrv, 3500)) {
+            if (urlSrv && urlSrv.startsWith('https://') && await probeServerReachable(urlSrv, 8500)) {
                 mobileState.serverBaseUrl = urlSrv;
                 mobileState.discoveredTunnelUrl = urlSrv;
                 localStorage.setItem('jin_motion_server_url', urlSrv);
@@ -1670,7 +1671,7 @@
             let chosenUrl = '';
             const isHttpsPage = window.location.protocol === 'https:';
             // Khi mở qua HTTPS (GitHub Pages), luôn ưu tiên đường truyền HTTPS Cloudflare Tunnel để không bao giờ bị trình duyệt chặn Mixed Content (HTTPS -> HTTP LAN)!
-            if (await probeServerReachable(candidateTunnel, 4500)) {
+            if (await probeServerReachable(candidateTunnel, 9500)) {
                 if (!isHttpsPage && await probeServerReachable(candidateLan, 1200)) {
                     chosenUrl = candidateLan;
                 } else {
@@ -1684,7 +1685,7 @@
                     await new Promise(r => setTimeout(r, 2200));
                     const freshCloud = await fetchLatestCloudDiscoveryData();
                     const freshTunnel = (freshCloud && freshCloud.tunnelUrl) || '';
-                    if (freshTunnel && await probeServerReachable(freshTunnel, 3500)) {
+                    if (freshTunnel && await probeServerReachable(freshTunnel, 9000)) {
                         mobileState.discoveredTunnelUrl = freshTunnel;
                         chosenUrl = freshTunnel;
                         break;
@@ -1774,7 +1775,7 @@
                 // tự động chuyển hướng kết nối sang chính PC của khách đó!
                 if (res.redirectServerUrl && res.redirectServerUrl !== mobileState.serverBaseUrl) {
                     const cleanRedirect = String(res.redirectServerUrl).trim().replace(/\/+$/, '');
-                    if (cleanRedirect.startsWith('https://') && await probeServerReachable(cleanRedirect, 3500)) {
+                    if (cleanRedirect.startsWith('https://') && await probeServerReachable(cleanRedirect, 8500)) {
                         mobileState.serverBaseUrl = cleanRedirect;
                         mobileState.discoveredTunnelUrl = cleanRedirect;
                         localStorage.setItem('jin_motion_server_url', cleanRedirect);
