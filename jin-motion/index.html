@@ -390,7 +390,7 @@
             <img src="https://hoanghaictcxht-bot.github.io/jin-admin/icon.png" onerror="this.src='icon.png'" alt="JIN MOTION" class="brand-logo" />
             <div>
                 <div class="brand-title">JIN MOTION PRO</div>
-                <div id="headerBrandSub" class="brand-sub">iOS &amp; Android v2.8.5 • Veo 3.1</div>
+                <div id="headerBrandSub" class="brand-sub">iOS &amp; Android v2.8.6 • Veo 3.1</div>
             </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -530,7 +530,7 @@
         (function() {
             var sub = document.getElementById('headerBrandSub');
             if (sub) {
-                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.5 • Veo 3.1' : 'Android & iOS v2.8.5 • Veo 3.1';
+                sub.textContent = isIOSDevice() ? 'iPhone / iOS App v2.8.6 • Veo 3.1' : 'Android & iOS v2.8.6 • Veo 3.1';
             }
             // Hiển thị nút Cài App iOS hoặc Tải APK nếu khách đang mở qua trình duyệt Web khi quét mã QR (Ẩn đi nếu đã cài ra Màn hình chính iOS hoặc đã ở trong App APK)
             if (window.location.protocol.startsWith('http') && !isStandaloneInstalledApp()) {
@@ -541,7 +541,7 @@
                     if (isIOSDevice() && txt) {
                         btn.innerHTML = '<i class="fab fa-apple"></i> Cài App iPhone';
                     } else if (txt) {
-                        txt.textContent = 'Tải APK v2.8.5';
+                        txt.textContent = 'Tải APK v2.8.6';
                     }
                 }
             }
@@ -604,12 +604,24 @@
                     </div>
                 </div>
 
-                <!-- BẢNG TÙY CHỌN REMAKE ĐA CẢNH ĐIỆN ẢNH (CHẾ ĐỘ 5) -->
+                <!-- BẢNG TÙY CHỌN REMAKE ĐA CẢNH ĐIỆN ẢNH (CHẾ ĐỘ 5 - ĐẠO DIỄN AI 2 CHẶNG PRO) -->
                 <div id="mobCinemaRemakePanel" style="display:none;margin-top:10px;padding:11px;border-radius:12px;background:linear-gradient(145deg,rgba(236,72,153,0.16),rgba(15,23,42,0.95));border:1.5px solid rgba(244,114,182,0.55);">
                     <div style="font-size:0.76rem;font-weight:900;color:#F472B6;margin-bottom:8px;">
-                        <i class="fas fa-clapperboard"></i> CẤU HÌNH REMAKE ĐA CẢNH ĐIỆN ẢNH:
+                        <i class="fas fa-clapperboard"></i> ĐẠO DIỄN AI 2 CHẶNG &amp; TỰ SOI MẶT (AUTO-QC):
                     </div>
                     <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px;">
+                        <label style="display:flex;align-items:center;gap:8px;font-size:0.74rem;color:#FDE68A;font-weight:800;cursor:pointer;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);padding:6px 8px;border-radius:8px;">
+                            <input type="checkbox" id="mobCinemaReviewBeforeVideo" checked style="width:16px;height:16px;accent-color:#F59E0B;" />
+                            <span>👀 Dừng duyệt khung hình trước khi dựng Video (Vẽ lại 0đ)</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:0.74rem;color:#F9A8D4;font-weight:800;cursor:pointer;background:rgba(236,72,153,0.12);border:1px solid rgba(236,72,153,0.35);padding:6px 8px;border-radius:8px;">
+                            <input type="checkbox" id="mobCinemaForceCouple" style="width:16px;height:16px;accent-color:#EC4899;" />
+                            <span>💑 Đưa cả cặp đôi (Nam + Nữ) vào mọi cảnh</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:0.74rem;color:#6EE7B7;font-weight:700;cursor:pointer;">
+                            <input type="checkbox" id="mobCinemaAutoQc" checked style="width:16px;height:16px;accent-color:#10B981;" />
+                            <span>🔍 AI tự soi mặt/kính (chống lây kính) &amp; tách cảnh dài (&gt;9.4s)</span>
+                        </label>
                         <label style="display:flex;align-items:center;gap:8px;font-size:0.74rem;color:#F8FAFC;font-weight:700;cursor:pointer;">
                             <input type="checkbox" id="mobCinemaRemoveWm" checked style="width:16px;height:16px;accent-color:#EC4899;" />
                             <span>🧹 Tự động xóa chữ phụ đề, logo &amp; watermark video gốc</span>
@@ -621,12 +633,12 @@
                     </div>
                     <label style="font-size:0.69rem;color:#FBCFE8;font-weight:800;display:block;margin-bottom:4px;">Chế độ ghép nhân vật:</label>
                     <select id="mobCinemaImgEngine" class="m-select" style="width:100%;font-size:0.74rem;font-weight:800;color:#FCE7F3;border-color:rgba(244,114,182,0.5);">
-                        <option value="vids_direct" selected>⚡ Chạy thẳng Google Vids (Không qua Flow • Hết vi phạm chính sách)</option>
-                        <option value="chrome_flow">🍌 Nano Banana 2.1 (Flow Tầng 1 &rarr; Vids Tầng 2)</option>
-                        <option value="auto">✨ Tự động (Gemini API &rarr; Flow &rarr; Vids)</option>
+                        <option value="chrome_flow" selected>🍌 Chuẩn Điện Ảnh 2 Chặng: Nano Banana 2.1 (0đ) &rarr; Duyệt Ảnh &rarr; Dựng Video</option>
+                        <option value="auto">✨ Tự động (Gemini API &rarr; Flow 0đ &rarr; Video)</option>
+                        <option value="vids_direct">⚡ Chạy thẳng Engine Video (Bỏ qua bước vẽ &amp; duyệt khung hình)</option>
                     </select>
                     <div style="font-size:0.67rem;color:#CBD5E1;margin-top:6px;line-height:1.4;">
-                        ✨ Nạp <b>Ảnh 1 (Nhân vật Nam / Chính)</b> và/hoặc <b>Ảnh 2 (Nhân vật Nữ - Tùy chọn)</b> ở mục 3. Máy chủ sẽ tự tách từng cảnh, ghép gương mặt mới vào từng khung hình đầu rồi tạo chuyển động mượt khớp 0.01s âm thanh gốc!
+                        ✨ Nạp <b>Ảnh 1 (Nhân vật Nam / Chính)</b> và/hoặc <b>Ảnh 2 (Nhân vật Nữ - Tùy chọn)</b> ở mục 3. Bật <b>Dừng duyệt khung hình</b> để kiểm tra mặt từng cảnh trên điện thoại rồi mới bấm dựng Video!
                     </div>
                 </div>
 
@@ -781,7 +793,17 @@
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                <div style="margin-top:10px;">
+                    <label style="font-size:0.7rem;color:#38BDF8;font-weight:800;display:block;margin-bottom:4px;"><i class="fas fa-film"></i> Engine tạo video (Model AI)</label>
+                    <select id="mobVideoModelSelect" class="m-input" style="width:100%;padding:9px 10px;font-size:0.78rem;border-color:rgba(56,189,248,0.45);font-weight:700;">
+                        <option value="fast" selected>⚡ Google Vids Chỉnh Sửa (10s • Tự xoay Veo/Nick)</option>
+                        <option value="muse">🎬 Muse AI Motion — muse.ai (10s • Miễn phí)</option>
+                        <option value="veo3_lite">🎞️ Veo 3.1 Lite — Google Flow (8s • Nét điện ảnh)</option>
+                        <option value="omni_flash">⚡ Omni 1.2 Flash — Google Flow (10s)</option>
+                    </select>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
                     <div>
                         <label style="font-size:0.7rem;color:#94A3B8;font-weight:700;display:block;margin-bottom:4px;">Khung hình</label>
                         <select id="mobAspectRatio" class="m-input" style="width:100%;padding:9px 10px;font-size:0.78rem;">
@@ -792,7 +814,7 @@
                     <div id="mobSegDurationWrap">
                         <label style="font-size:0.7rem;color:#94A3B8;font-weight:700;display:block;margin-bottom:4px;">Độ dài mỗi đoạn</label>
                         <select id="mobSegmentDuration" class="m-input" style="width:100%;padding:9px 10px;font-size:0.78rem;">
-                            <option value="10" selected>⚡ 10 giây / đoạn (Vids)</option>
+                            <option value="10" selected>⚡ 10 giây / đoạn (Vids / Muse)</option>
                             <option value="8">🎬 8 giây / đoạn</option>
                         </select>
                     </div>
@@ -832,6 +854,22 @@
                             <option value="bw_classic">🎬 Đen Trắng Nghệ Thuật</option>
                         </select>
                     </div>
+                </div>
+
+                <div style="margin-top:8px;">
+                    <label style="font-size:0.7rem;color:#F472B6;font-weight:800;display:block;margin-bottom:4px;"><i class="fas fa-microphone-lines"></i> AI Đổi Giọng Nói (Nam &harr; Nữ • Giữ SFX gốc)</label>
+                    <select id="mobVoiceSwapSelect" class="m-input" style="width:100%;padding:9px 10px;font-size:0.76rem;border-color:rgba(236,72,153,0.5);">
+                        <option value="original" selected>🎵 Giữ nguyên giọng gốc 100%</option>
+                        <option value="female_auto">👩 AI Đổi sang Giọng Nữ (Tự khớp vùng miền)</option>
+                        <option value="female_south">🌸 AI Giọng Nữ Miền Nam (Thùy Dung)</option>
+                        <option value="female_south_sweet">🎀 AI Giọng Nữ Miền Nam Dịu Dàng (Mỹ Duyên)</option>
+                        <option value="female_north">🌺 AI Giọng Nữ Miền Bắc (Mai Anh)</option>
+                        <option value="female_central">🌷 AI Giọng Nữ Miền Trung (Ngọc Trân)</option>
+                        <option value="male_auto">👨 AI Đổi sang Giọng Nam (Tự khớp vùng miền)</option>
+                        <option value="male_south">🎙️ AI Giọng Nam Miền Nam (Xuân Vĩnh)</option>
+                        <option value="male_north">🎤 AI Giọng Nam Miền Bắc (Minh Đức)</option>
+                        <option value="male_central">🗣️ AI Giọng Nam Miền Trung (Quang Sơn)</option>
+                    </select>
                 </div>
 
                 <div style="margin-top:8px;">
@@ -881,6 +919,9 @@
                             <i class="fas fa-share-nodes"></i> Mở / Chia Sẻ
                         </button>
                     </div>
+                    <button type="button" id="mobQuickVoiceSwapBtn" onclick="quickSwapMobileVoiceNow()" style="width:100%;margin-top:8px;background:linear-gradient(135deg,rgba(236,72,153,0.28),rgba(139,92,246,0.34));color:#FBCFE8;border:1px solid rgba(236,72,153,0.6);font-weight:900;font-size:0.78rem;padding:10px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+                        <i class="fas fa-microphone-lines"></i> 🎙️ Đổi Giọng AI (Nam &harr; Nữ) Theo Mục Đã Chọn (0 lượt)
+                    </button>
                 </div>
 
                 <div id="mobSegmentsList" style="margin-top:10px;"></div>
@@ -1923,7 +1964,12 @@
                         mvTheme: document.getElementById('mobMvThemeSelect')?.value || 'fantasy_ao_dai',
                         removeWatermark: document.getElementById('mobCinemaRemoveWm')?.checked !== false,
                         keepOriginalAudio: document.getElementById('mobCinemaKeepAudio')?.checked !== false,
-                        imageEngine: document.getElementById('mobCinemaImgEngine')?.value || 'vids_direct',
+                        imageEngine: document.getElementById('mobCinemaImgEngine')?.value || 'chrome_flow',
+                        reviewBeforeVideo: document.getElementById('mobCinemaReviewBeforeVideo')?.checked !== false,
+                        forceCoupleMode: Boolean(document.getElementById('mobCinemaForceCouple')?.checked),
+                        autoQcKeyframes: document.getElementById('mobCinemaAutoQc')?.checked !== false,
+                        autoQcVideo: document.getElementById('mobCinemaAutoQc')?.checked !== false,
+                        autoSplitLongShots: document.getElementById('mobCinemaAutoQc')?.checked !== false,
                         perspective: mobileState.perspective || 'source',
                         scenePreset: document.getElementById('mobScenePresetSelect')?.value || 'reference_image',
                         sceneDescription: (document.getElementById('mobSceneDescInput')?.value || '').trim(),
@@ -1936,10 +1982,12 @@
                         productImagePath: mobileState.productImagePath,
                         productImageUrl: mobileState.productImageUrl,
                         aspectRatio: document.getElementById('mobAspectRatio').value,
+                        videoModel: document.getElementById('mobVideoModelSelect')?.value || 'fast',
                         segmentDuration: Number(document.getElementById('mobSegmentDuration').value) || 10,
                         transition: document.getElementById('mobTransitionSelect')?.value || 'none',
                         transitionDuration: (document.getElementById('mobTransitionSelect')?.value && document.getElementById('mobTransitionSelect').value !== 'none') ? 0.6 : 0,
                         visualEffect: document.getElementById('mobVisualEffectSelect')?.value || 'none',
+                        voiceSwapMode: document.getElementById('mobVoiceSwapSelect')?.value || 'original',
                         identityNotes: document.getElementById('mobIdentityNotes').value.trim()
                     })
                 }).then(r => r.json());
@@ -1970,14 +2018,94 @@
                     const res = await fetch(resolveServerUrl(`/api/jin-motion-mobile/job/${encodeURIComponent(jobId)}?_t=${Date.now()}`)).then(r => r.json());
                     if (!res || !res.success || !res.job) return;
                     renderMobileJobState(res.job);
-                    if (['completed', 'error', 'stopped'].includes(res.job.status)) {
+                    if (['completed', 'error', 'stopped', 'awaiting_fallback'].includes(res.job.status)) {
                         clearInterval(mobileState.pollTimer);
                         mobileState.pollTimer = null;
                         verifyAndSaveMobileToken(true);
+                    } else if (res.job.status === 'awaiting_review') {
+                        const anyRedrawing = Array.isArray(res.job.segments) && res.job.segments.some(s => s.keyframeStatus === 'generating');
+                        if (!anyRedrawing) {
+                            clearInterval(mobileState.pollTimer);
+                            mobileState.pollTimer = null;
+                        }
                     }
                 } catch (_) {}
             }, 3500);
         }
+
+        window.redrawMobileCinemaShot = async function(jobId, sceneId) {
+            try {
+                const noteEl = document.getElementById(`mobRedrawNote_${sceneId}`);
+                const frameEl = document.getElementById(`mobRedrawFrame_${sceneId}`);
+                const customNoteVi = (noteEl?.value || '').trim();
+                const framingOverride = frameEl?.value || 'auto';
+                await ensureLiveServerConnection();
+                showMobileToast(`🎨 Đang vẽ lại khung hình Cảnh ${sceneId} (miễn phí 0đ)...`, 4000);
+                const res = await fetch(resolveServerUrl(`/api/jin-motion-mobile/job/${encodeURIComponent(jobId)}/redraw-keyframe`), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ shotIndex: sceneId, customNoteVi, framingOverride })
+                }).then(r => r.json());
+                if (!res || !res.success) throw new Error(res?.message || 'Không thể vẽ lại khung hình');
+                if (res.job) renderMobileJobState(res.job);
+                startPollingMobileJob(jobId);
+            } catch (err) {
+                showMobileToast('❌ ' + err.message, 4500);
+            }
+        };
+
+        window.approveMobileCinemaNow = async function(jobId) {
+            try {
+                await ensureLiveServerConnection();
+                const videoModel = document.getElementById('mobVideoModelSelect')?.value || 'fast';
+                const visualEffect = document.getElementById('mobVisualEffectSelect')?.value || 'none';
+                const transVal = document.getElementById('mobTransitionSelect')?.value || 'none';
+                const transitionMode = transVal === 'dissolve' ? 'dissolve' : (transVal === 'none' ? 'cut' : 'auto');
+                const voiceSwapMode = document.getElementById('mobVoiceSwapSelect')?.value || 'original';
+                const autoQcVideo = document.getElementById('mobCinemaAutoQc')?.checked !== false;
+                showMobileToast('🚀 Đã duyệt toàn bộ khung hình — Bắt đầu dựng Video Tầng 2!', 4500);
+                const res = await fetch(resolveServerUrl(`/api/jin-motion-mobile/job/${encodeURIComponent(jobId)}/approve-and-render`), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ videoModel, visualEffect, transitionMode, voiceSwapMode, autoQcVideo })
+                }).then(r => r.json());
+                if (!res || !res.success) throw new Error(res?.message || 'Không thể bắt đầu dựng video');
+                if (res.job) renderMobileJobState(res.job);
+                startPollingMobileJob(jobId);
+            } catch (err) {
+                showMobileToast('❌ ' + err.message, 4500);
+            }
+        };
+
+        window.quickSwapMobileVoiceNow = async function() {
+            const jobId = mobileState.activeJobId;
+            if (!jobId) {
+                showMobileToast('⚠️ Chưa có video đang mở để đổi giọng!', 3500);
+                return;
+            }
+            const sel = document.getElementById('mobVoiceSwapSelect');
+            if (sel && sel.value === 'original') {
+                sel.value = 'female_auto';
+                showMobileToast('👩 Tự động chọn "Giọng Nữ (Tự khớp vùng miền)". Bạn có thể đổi sang giọng Nam/Clone ở ô chọn giọng phía trên!', 4000);
+            }
+            await remergeMobileProjectNow(jobId);
+        };
+
+        window.resumeMobileFallbackModel = async function(jobId, targetModel) {
+            try {
+                showMobileToast('🚀 Đang chuyển sang ' + (targetModel === 'muse' ? 'Muse AI' : 'Seedance') + '...', 3500);
+                const res = await fetch(resolveServerUrl(`/api/jin-motion-mobile/job/${encodeURIComponent(jobId)}/fallback-resume`), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ targetModel })
+                }).then(r => r.json());
+                if (!res || !res.success) throw new Error(res?.message || 'Không thể chuyển model');
+                if (res.job) renderMobileJobState(res.job);
+                startPollingMobileJob(jobId);
+            } catch (err) {
+                showMobileToast('❌ ' + err.message, 4500);
+            }
+        };
 
         function renderMobileJobState(job) {
             const card = document.getElementById('mobLiveProgressCard');
@@ -2016,6 +2144,47 @@
                         <div style="color:#E2E8F0;font-size:0.73rem;">
                             • Phía trước bạn có <b>${job.waitingAheadCount || job.queuePosition} video</b> đang xử lý (Chế độ xoay vòng công bằng giữa các khách hàng).<br/>
                             • Tiến độ chuẩn bị: ${prepText}
+                        </div>
+                    `;
+                }
+            } else if (job.status === 'awaiting_review') {
+                qBadge.style.display = 'inline-block';
+                qBadge.textContent = '👀 Chờ duyệt ảnh';
+                if (qDetail) {
+                    qDetail.style.display = 'block';
+                    qDetail.style.borderColor = 'rgba(245,158,11,0.75)';
+                    qDetail.style.background = 'linear-gradient(145deg,rgba(245,158,11,0.18),rgba(15,23,42,0.96))';
+                    qDetail.innerHTML = `
+                        <div style="font-weight:900;color:#FBBF24;font-size:0.84rem;margin-bottom:5px;">
+                            👀 CHẶNG 1 ĐÃ VẼ XONG ${job.segments ? job.segments.length : ''} KHUNG HÌNH — HÃY DUYỆT MẶT TRƯỚC KHI DỰNG VIDEO!
+                        </div>
+                        <div style="color:#E2E8F0;font-size:0.73rem;line-height:1.45;margin-bottom:10px;">
+                            Kiểm tra mặt từng cảnh bên dưới: cảnh nào chưa giống chỉ cần gõ ghi chú tiếng Việt (VD: <i>"nữ không giống, bỏ kính, tóc ngắn ngang vai"</i>) rồi bấm <b>🎨 Vẽ lại ảnh (0đ)</b>. Ưng hết bấm nút xanh bên dưới để dựng Video!
+                        </div>
+                        <button type="button" onclick="window.approveMobileCinemaNow('${job.jobId}')" style="width:100%;padding:12px;border:none;border-radius:11px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:900;font-size:0.84rem;cursor:pointer;box-shadow:0 4px 14px rgba(16,185,129,0.4);">
+                            ▶️ DUYỆT TOÀN BỘ ẢNH &amp; DỰNG VIDEO NGAY
+                        </button>
+                    `;
+                }
+            } else if (job.status === 'awaiting_fallback') {
+                qBadge.style.display = 'inline-block';
+                qBadge.textContent = '⚠️ Hết lượt Google';
+                if (qDetail) {
+                    const fp = job.fallbackPrompt || {};
+                    qDetail.style.display = 'block';
+                    qDetail.style.borderColor = 'rgba(245,158,11,0.75)';
+                    qDetail.style.background = 'linear-gradient(145deg,rgba(245,158,11,0.18),rgba(15,23,42,0.96))';
+                    qDetail.innerHTML = `
+                        <div style="font-weight:900;color:#FBBF24;font-size:0.84rem;margin-bottom:6px;">
+                            ⚠️ ${fp.title || 'Tất cả tài khoản Google (Vids & Veo) đã hết lượt tạo!'}
+                        </div>
+                        <div style="color:#E2E8F0;font-size:0.74rem;line-height:1.45;margin-bottom:10px;">
+                            ${fp.message || 'Bạn có muốn chuyển sang model tạo video khác để chạy tiếp không?'}
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                            <button type="button" onclick="window.resumeMobileFallbackModel('${job.jobId}','muse')" style="flex:1;min-width:120px;padding:9px 10px;border:none;border-radius:10px;background:linear-gradient(135deg,#0EA5E9,#0284C7);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;">🎬 Chuyển Muse AI</button>
+                            <button type="button" onclick="window.resumeMobileFallbackModel('${job.jobId}','dola_seedance_25')" style="flex:1;min-width:120px;padding:9px 10px;border:none;border-radius:10px;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;">✨ Seedance 2.5</button>
+                            <button type="button" onclick="window.resumeMobileFallbackModel('${job.jobId}','dola_seedance_20')" style="flex:1;min-width:120px;padding:9px 10px;border:none;border-radius:10px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-weight:800;font-size:0.76rem;cursor:pointer;">⚡ Seedance 2.0 Fast</button>
                         </div>
                     `;
                 }
@@ -2134,12 +2303,29 @@
                                                    <span onclick="downloadMobileVideoSmart('${resolveServerUrl(seg.aiVideoUrl)}', '${job.product}_doan_${seg.scene_id}.mp4')" style="color:#38BDF8;text-decoration:underline;cursor:pointer;">(📥 Tải .MP4)</span>
                                                    <span onclick="retryMobileSeg('${job.jobId}', ${seg.scene_id})" style="color:#F472B6;text-decoration:underline;cursor:pointer;">(🔄 Tạo lại)</span>
                                                </div>`
-                                            : `<div style="height:180px;border-radius:8px;background:#03050a;border:1px dashed ${isErr ? 'rgba(248,113,113,0.45)' : 'rgba(255,255,255,0.15)'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:0.72rem;color:${isErr ? '#FCA5A5' : '#64748B'};text-align:center;padding:8px;">
-                                                ${isGen ? (seg.keyframeStatus === 'generating' ? '🎨 Đang ghép mặt Tầng 1...' : '⚡ Veo 3.1 đang dựng cảnh này...') : (isErr ? `<span>❌ Cảnh lỗi / bị gián đoạn</span><button type="button" onclick="retryMobileSeg('${job.jobId}', ${seg.scene_id})" style="background:#EF4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:0.7rem;font-weight:800;cursor:pointer;">🔄 Tạo lại ngay</button>` : 'Đang chờ tạo AI')}
-                                               </div>`
+                                            : (job.jinMode === 'cinema_remake' && seg.origThumbUrl && seg.editedThumbUrl
+                                                ? `<img src="${resolveServerUrl(seg.origThumbUrl)}" style="width:100%;height:180px;object-fit:cover;border-radius:8px;border:1px solid #38BDF8;background:#03050a;" />
+                                                   <div style="font-size:0.66rem;color:#38BDF8;text-align:center;margin-top:4px;font-weight:700;">🎞️ Khung gốc Cảnh #${seg.scene_id}${typeof seg.qcScore === 'number' ? ' • QC ' + seg.qcScore + '/10' : ''}</div>`
+                                                : `<div style="height:180px;border-radius:8px;background:#03050a;border:1px dashed ${isErr ? 'rgba(248,113,113,0.45)' : 'rgba(255,255,255,0.15)'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:0.72rem;color:${isErr ? '#FCA5A5' : '#64748B'};text-align:center;padding:8px;">
+                                                ${isGen ? (seg.keyframeStatus === 'generating' ? '🎨 Đang ghép mặt Tầng 1...' : '⚡ Đang dựng video AI cảnh này...') : (isErr ? `<span>❌ Cảnh lỗi / bị gián đoạn</span><button type="button" onclick="retryMobileSeg('${job.jobId}', ${seg.scene_id})" style="background:#EF4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:0.7rem;font-weight:800;cursor:pointer;">🔄 Tạo lại ngay</button>` : 'Đang chờ tạo AI')}
+                                               </div>`)
                                         }
                                     </div>
                                 </div>
+                                ${job.jinMode === 'cinema_remake' && (job.status === 'awaiting_review' || seg.editedThumbUrl) ? `
+                                <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(244,114,182,0.3);display:flex;flex-direction:column;gap:6px;">
+                                    <input type="text" id="mobRedrawNote_${seg.scene_id}" class="m-input" style="width:100%;padding:7px 9px;font-size:0.72rem;" placeholder="Sửa cảnh ${seg.scene_id} (VD: nữ không giống, bỏ kính, gần mặt hơn...)" />
+                                    <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;">
+                                        <select id="mobRedrawFrame_${seg.scene_id}" class="m-input" style="padding:7px 6px;font-size:0.71rem;">
+                                            <option value="auto" selected>📷 Góc máy: Tự động</option>
+                                            <option value="medium">👤 Ép Góc Trung</option>
+                                            <option value="closeup">🔍 Ép Góc Cận Mặt</option>
+                                        </select>
+                                        <button type="button" onclick="window.redrawMobileCinemaShot('${job.jobId}', ${seg.scene_id})" style="background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff;border:none;border-radius:8px;padding:7px 8px;font-size:0.72rem;font-weight:900;cursor:pointer;">
+                                            🎨 Vẽ lại ảnh (0đ)
+                                        </button>
+                                    </div>
+                                </div>` : ''}
                             </div>
                         `;
                     }).join('');
@@ -2259,7 +2445,7 @@
                 // TUYỆT ĐỐI KHÔNG tự động nạp lại form (Link TikTok, Ảnh KOC, Ảnh SP) của video đã xong khi mới mở ứng dụng!
                 // Form tạo video mới luôn mở ra sạch sẽ 100%. Chỉ tiếp tục theo dõi nếu chính thiết bị này đang có 1 video ĐANG CHẠY / XẾP HÀNG.
                 const runningJob = jobs.find(j =>
-                    ['queued', 'cutting', 'generating', 'merging'].includes(j.status) &&
+                    ['queued', 'cutting', 'generating', 'merging', 'awaiting_review', 'awaiting_fallback'].includes(j.status) &&
                     (!j.deviceId || j.deviceId === mobileState.deviceId)
                 );
                 if (!runningJob) return;
@@ -2767,14 +2953,18 @@
                 await ensureLiveServerConnection();
                 const transition = document.getElementById('mobTransitionSelect')?.value || 'none';
                 const visualEffect = document.getElementById('mobVisualEffectSelect')?.value || 'none';
-                showMobileToast('🎬 Đang ghép lại toàn bộ video với Hiệu ứng & Màu đang chọn (Miễn phí 0 lượt)...', 4500);
+                const voiceSwapMode = document.getElementById('mobVoiceSwapSelect')?.value || 'original';
+                showMobileToast(voiceSwapMode !== 'original'
+                    ? '🎙️ AI đang đổi giọng nói khớp khẩu hình & ghép lại video (~25-40s)...'
+                    : '🎬 Đang ghép lại toàn bộ video với Hiệu ứng & Màu đang chọn (Miễn phí 0 lượt)...', 5500);
                 const res = await fetch(resolveServerUrl(`/api/jin-motion-mobile/job/${encodeURIComponent(jobId)}/remerge`), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         transition,
                         transitionDuration: transition === 'none' ? 0 : 0.6,
-                        visualEffect
+                        visualEffect,
+                        voiceSwapMode
                     })
                 }).then(r => r.json());
                 if (!res || !res.success) throw new Error(res?.message || 'Lỗi ghép lại video');
@@ -2933,8 +3123,26 @@
             }
         }
 
+        async function loadMobileVoiceClonePresets() {
+            try {
+                const sel = document.getElementById('mobVoiceSwapSelect');
+                if (!sel) return;
+                const data = await fetch(resolveServerUrl('/api/jin-motion/voice-presets')).then(r => r.json()).catch(() => null);
+                if (!data || !data.success || !Array.isArray(data.presets)) return;
+                for (const p of data.presets) {
+                    if (p && String(p.id || '').startsWith('clone:') && !sel.querySelector(`option[value="${p.id}"]`)) {
+                        const opt = document.createElement('option');
+                        opt.value = p.id;
+                        opt.textContent = p.label || p.id;
+                        sel.appendChild(opt);
+                    }
+                }
+            } catch (_) {}
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             await autoDiscoverCloudEndpoint(true);
+            loadMobileVoiceClonePresets();
             await restoreLatestJobFromServer();
         });
     </script>
