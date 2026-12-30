@@ -1069,6 +1069,100 @@
     </div>
 
     <script>
+        function isPinggyTunnelUrl(u) {
+            return /https?:\/\/[^/]*\.pinggy(?:-free)?\.(?:net|link|io|online)/i.test(String(u || ''));
+        }
+
+        // Tự động gắn header X-Pinggy-No-Screen cho mọi yêu cầu fetch() đi qua đường truyền tốc độ cao Pinggy Singapore (0.5s)
+        (function installPinggyFetchAndMediaInterceptor() {
+            const origFetch = window.fetch.bind(window);
+            window.fetch = function(input, init) {
+                try {
+                    const urlStr = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
+                    if (isPinggyTunnelUrl(urlStr)) {
+                        const nextInit = Object.assign({}, init || {});
+                        const hdrs = new Headers(nextInit.headers || (input && input.headers) || {});
+                        if (!hdrs.has('X-Pinggy-No-Screen')) hdrs.set('X-Pinggy-No-Screen', '1');
+                        nextInit.headers = hdrs;
+                        return origFetch(input, nextInit);
+                    }
+                } catch (_) {}
+                return origFetch(input, init);
+            };
+
+            const blobCache = new Map();
+            const pendingMap = new Map();
+            window._pinggyBlobCache = blobCache;
+
+            async function fetchPinggyBlobUrl(rawUrl) {
+                if (blobCache.has(rawUrl)) return blobCache.get(rawUrl);
+                if (pendingMap.has(rawUrl)) return pendingMap.get(rawUrl);
+                const p = window.fetch(rawUrl, { cache: 'no-store' })
+                    .then(r => {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.blob();
+                    })
+                    .then(b => {
+                        const objUrl = URL.createObjectURL(b);
+                        blobCache.set(rawUrl, objUrl);
+                        pendingMap.delete(rawUrl);
+                        return objUrl;
+                    })
+                    .catch(err => {
+                        pendingMap.delete(rawUrl);
+                        throw err;
+                    });
+                pendingMap.set(rawUrl, p);
+                return p;
+            }
+
+            function hydrateMediaEl(el) {
+                if (!el || (el.tagName !== 'IMG' && el.tagName !== 'VIDEO')) return;
+                const src = el.getAttribute('src') || '';
+                if (!isPinggyTunnelUrl(src)) return;
+                if (el.dataset.pinggyHydrating === src) return;
+                el.dataset.pinggyHydrating = src;
+                el.dataset.pinggyOrigSrc = src;
+                if (blobCache.has(src)) {
+                    el.src = blobCache.get(src);
+                    return;
+                }
+                el.removeAttribute('src');
+                fetchPinggyBlobUrl(src).then(blobUrl => {
+                    if (el.dataset.pinggyOrigSrc === src) {
+                        el.src = blobUrl;
+                        if (el.tagName === 'VIDEO' && typeof el.load === 'function') {
+                            try { el.load(); } catch (_) {}
+                        }
+                    }
+                }).catch(() => {});
+            }
+
+            function scanSubtree(node) {
+                if (!node || node.nodeType !== 1) return;
+                if (node.tagName === 'IMG' || node.tagName === 'VIDEO') hydrateMediaEl(node);
+                if (typeof node.querySelectorAll === 'function') {
+                    node.querySelectorAll('img[src],video[src]').forEach(hydrateMediaEl);
+                }
+            }
+
+            const mo = new MutationObserver(muts => {
+                for (const m of muts) {
+                    if (m.type === 'attributes' && m.attributeName === 'src') {
+                        hydrateMediaEl(m.target);
+                    } else if (m.type === 'childList') {
+                        m.addedNodes.forEach(scanSubtree);
+                    }
+                }
+            });
+            mo.observe(document.documentElement, {
+                subtree: true,
+                childList: true,
+                attributes: true,
+                attributeFilter: ['src']
+            });
+        })();
+
         const CLOUD_DISCOVERY_PAGES_URL = 'https://hoanghaictcxht-bot.github.io/jin-admin/jin_motion_endpoint.json';
         const CLOUD_DISCOVERY_ADMIN_RAW_URL = 'https://raw.githubusercontent.com/hoanghaictcxht-bot/jin-admin/main/jin_motion_endpoint.json';
         const CLOUD_DISCOVERY_ADMIN_API_URL = 'https://api.github.com/repos/hoanghaictcxht-bot/jin-admin/contents/jin_motion_endpoint.json';
@@ -2801,9 +2895,28 @@
                 return;
             }
 
-            // Android trình duyệt / Máy tính: Tải trực tiếp file .mp4 bằng Content-Disposition: attachment
+            // Android trình duyệt / Máy tính: Tải trực tiếp file .mp4 (nếu qua Pinggy dùng fetch Blob kèm X-Pinggy-No-Screen)
+            const dlTarget = directUrl || url;
+            if (isPinggyTunnelUrl(dlTarget)) {
+                showMobileToast('📥 Đang tải video .MP4 tốc độ cao về máy...', 4000);
+                fetch(dlTarget).then(r => r.blob()).then(blob => {
+                    const objUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = objUrl;
+                    a.download = cleanName;
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        if (a.parentNode) a.parentNode.removeChild(a);
+                        URL.revokeObjectURL(objUrl);
+                    }, 3000);
+                }).catch(() => {
+                    window.open(dlTarget, '_blank');
+                });
+                return;
+            }
             const a = document.createElement('a');
-            a.href = directUrl || url;
+            a.href = dlTarget;
             a.download = cleanName;
             a.rel = 'noopener';
             document.body.appendChild(a);
